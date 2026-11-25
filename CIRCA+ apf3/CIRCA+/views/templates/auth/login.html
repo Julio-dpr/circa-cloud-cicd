@@ -37,62 +37,6 @@
                 Crear cuenta de Padre
             </a>
         </div>
-
-        <!-- Accesos Demostrativos de Evaluación (Los 4 Roles) -->
-        <div class="demo-login-box" style="margin-top: 25px; padding: 18px; border-radius: var(--radius-md); background: #f8fafc; border: 1px dashed var(--circa-gray-300);">
-            <h5 style="font-size: 0.82rem; color: var(--circa-gray-700); font-weight: 800; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.03em;">
-                Accesos de Prueba Rápida (4 Roles):
-            </h5>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <!-- 1. Administrador -->
-                <form action="{{ url_for('auth.login') }}" method="POST">
-                    <input type="hidden" name="demo_login" value="admin">
-                    <button type="submit" class="btn btn-block" style="background: #1e293b; color: #f8fafc; padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
-                        <span style="font-size: 1.1rem; margin-right: 8px;">🛡️</span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <div style="font-weight: 800; font-size: 0.82rem;">Administrador General (admin.circa)</div>
-                            <div style="font-size: 0.7rem; opacity: 0.8;">Gestión de usuarios, auditoría, Yape y reglas de monedas</div>
-                        </div>
-                    </button>
-                </form>
-
-                <!-- 2. Docente -->
-                <form action="{{ url_for('auth.login') }}" method="POST">
-                    <input type="hidden" name="demo_login" value="docente">
-                    <button type="submit" class="btn btn-green btn-block" style="padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
-                        <span style="font-size: 1.1rem; margin-right: 8px;">📷</span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <div style="font-weight: 800; font-size: 0.82rem;">Docente de Aula (docente.asa)</div>
-                            <div style="font-size: 0.7rem; opacity: 0.9;">Lector QR cámara, puntualidad y CIRCA Coins</div>
-                        </div>
-                    </button>
-                </form>
-
-                <!-- 3. Director -->
-                <form action="{{ url_for('auth.login') }}" method="POST">
-                    <input type="hidden" name="demo_login" value="director">
-                    <button type="submit" class="btn btn-yellow btn-block" style="padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
-                        <span style="font-size: 1.1rem; margin-right: 8px;">👨‍🏫</span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <div style="font-weight: 800; font-size: 0.82rem;">Director Institucional (director.asa)</div>
-                            <div style="font-size: 0.7rem; opacity: 0.85;">Supervisión de vacantes, comunicados y asistencia</div>
-                        </div>
-                    </button>
-                </form>
-
-                <!-- 4. Padre de Familia -->
-                <form action="{{ url_for('auth.login') }}" method="POST">
-                    <input type="hidden" name="demo_login" value="padre">
-                    <button type="submit" class="btn btn-block" style="background: #ffffff; border: 1.5px solid var(--circa-gray-300); color: var(--circa-gray-800); padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
-                        <span style="font-size: 1.1rem; margin-right: 8px;">👨‍👩‍👧</span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <div style="font-weight: 800; font-size: 0.82rem;">Padre de Familia (padre.familia)</div>
-                            <div style="font-size: 0.7rem; color: var(--circa-gray-600);">Perfil de hijos, QR imprimible, Coins y Yape</div>
-                        </div>
-                    </button>
-                </form>
-            </div>
-        </div>
     </div>
 </div>
 {% endblock %}
