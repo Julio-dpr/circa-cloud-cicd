@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Familia | Mis Hijos y Billetera CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado Padre -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <span class="section-tag" style="background: var(--circa-green-dark); color: white;">Portal de Familia CIRCA</span>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Bienvenido(a), {{ current_user.full_name }}
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Administra los perfiles de tus hijos, descarga sus tarjetas con código QR, revisa su puntualidad y recarga su saldo escolar.
+            </div>
+        </div>
+
+        <div>
+            <a href="{{ url_for('parent.register_child') }}" class="btn btn-yellow" style="font-weight: 800; padding: 10px 18px;">
+                ➕ Registrar a Otro Hijo(a)
+            </a>
+        </div>
+    </div>
+
+    <!-- Banner Informativo de Yape Oficial -->
+    {% if yape_settings and yape_settings.is_active %}
+    <div style="background: #fdf4ff; border: 1.5px solid #f0abfc; border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: #7c3aed; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">
+                🟣
+            </div>
+            <div>
+                <h4 style="margin: 0; color: #6b21a8; font-size: 1.05rem; font-weight: 800;">
+                    Recargas Oficiales por Yape Habilitadas
+                </h4>
+                <div style="font-size: 0.85rem; color: #86198f;">
+                    Número autorizado: <strong>{{ yape_settings.phone_number }}</strong> (Titular: <strong>{{ yape_settings.holder_name }}</strong>)
+                </div>
+            </div>
+        </div>
+        <div style="font-size: 0.82rem; color: #701a75;">
+            💡 Pagos verificados manualmente por Tesorería CIRCA
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tarjetas de Hijos Vinculados -->
+    <h3 style="font-size: 1.25rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 18px;">
+        👨‍👩‍👧 Tus Hijos Registrados ({{ children|length }}):
+    </h3>
+
+    {% if children %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px;">
+        {% for ch in children %}
+        <div style="background: var(--circa-white); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-green); padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                <div>
+                    <span class="school-badge-code">{{ ch.student_code }}</span>
+                    <h3 style="font-size: 1.3rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 6px;">
+                        {{ ch.first_name }} {{ ch.last_name }}
+                    </h3>
+                    <div style="font-size: 0.82rem; color: var(--circa-gray-600);">
+                        DNI: <strong>{{ ch.dni }}</strong> • {{ ch.school_name }}
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--circa-gray-700); font-weight: 700; margin-top: 2px;">
+                        Aula: {{ ch.grade }} "{{ ch.section }}"
+                    </div>
+                </div>
+
+                <!-- Miniatura del QR -->
+                <div style="text-align: center;">
+                    <img src="{{ ch.qr_image_b64 }}" alt="QR Escolar" style="width: 80px; height: 80px; border-radius: 6px; border: 1px solid var(--circa-gray-300); padding: 2px; background: white;">
+                    <div style="font-size: 0.68rem; color: var(--circa-gray-500); font-weight: 700; margin-top: 2px;">QR Personal</div>
+                </div>
+            </div>
+
+            <!-- Balances Independientes: CIRCA Coins vs Dinero en Soles -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;">
+                <!-- Monedas Educativas -->
+                <div style="background: #fffbeb; border: 1.5px solid #fef3c7; padding: 12px; border-radius: 8px;">
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #92400e;">CIRCA Coins (Puntos)</div>
+                    <div style="font-size: 1.4rem; font-weight: 800; color: #b45309; line-height: 1.2; margin-top: 2px;">
+                        {{ ch.coin_balance }} 🪙
+                    </div>
+                    <div style="font-size: 0.68rem; color: #78350f;">Ganadas por puntualidad</div>
+                </div>
+
+                <!-- Billetera Monetaria -->
+                <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 12px; border-radius: 8px;">
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #065f46;">Saldo Disponible (Soles)</div>
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--circa-green); line-height: 1.2; margin-top: 2px;">
+                        S/. {{ "%.2f"|format(ch.money_balance or 0.0) }}
+                    </div>
+                    <div style="font-size: 0.68rem; color: #047857;">Para cafetín / útiles</div>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{ url_for('parent.child_profile', student_id=ch.id) }}" class="btn btn-green btn-sm" style="flex: 1; text-align: center; justify-content: center; font-weight: 700;">
+                    👤 Ver Perfil & Credencial QR
+                </a>
+                <a href="{{ url_for('parent.recharge_yape', student_id=ch.id) }}" class="btn btn-yellow btn-sm" style="font-weight: 700;">
+                    🟣 Recargar Yape
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: var(--circa-white); padding: 40px; border-radius: var(--radius-md); text-align: center; border: 1px dashed var(--circa-gray-300);">
+        <div style="font-size: 3rem; margin-bottom: 10px;">👨‍👩‍👧</div>
+        <h3 style="color: var(--circa-green-dark); font-size: 1.3rem; font-weight: 800;">Aún no tienes hijos vinculados a tu cuenta</h3>
+        <p style="color: var(--circa-gray-600); max-width: 500px; margin: 8px auto 20px; font-size: 0.9rem;">
+            Registra los datos de tu hijo(a) matriculado en alguno de los colegios de la Red CIRCA para generar su credencial y código QR escolar.
+        </p>
+        <a href="{{ url_for('parent.register_child') }}" class="btn btn-green" style="font-weight: 800;">
+            ➕ Registrar a mi hijo(a) ahora
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración de Recargas Yape | Administración CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <div style="max-width: 600px; margin: 0 auto; background: var(--circa-white); padding: 32px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid #7c3aed;">
+        <div style="margin-bottom: 22px;">
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel Admin
+            </a>
+            <h2 style="font-size: 1.6rem; color: #581c87; font-weight: 800; margin-top: 6px;">
+                📱 Configuración Oficial de Yape
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--circa-gray-600);">
+                Estos datos se muestran directamente en los perfiles de todos los padres de familia para la realización de abonos bancarios escolares.
+            </p>
+        </div>
+
+        <form action="{{ url_for('admin.yape_configuration') }}" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Número de Celular Autorizado para Yape <span class="req">*</span></label>
+                <input type="text" name="phone_number" value="{{ yape_settings.phone_number }}" class="form-control" placeholder="Ej: 959 123 456" required style="font-size: 1.1rem; font-weight: 700;">
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Nombre del Titular de la Cuenta <span class="req">*</span></label>
+                <input type="text" name="holder_name" value="{{ yape_settings.holder_name }}" class="form-control" placeholder="Ej: CIRCA MAS - Arequipa Tesorería" required>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Instrucciones para los Padres de Familia</label>
+                <textarea name="instructions" class="form-control" rows="4">{{ yape_settings.instructions }}</textarea>
+            </div>
+
+            <div class="form-group" style="text-align: left; margin: 20px 0;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700;">
+                    <input type="checkbox" name="is_active" {% if yape_settings.is_active %}checked{% endif %} style="width: 18px; height: 18px;">
+                    <span>Habilitar módulo de recargas Yape para los padres</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-block" style="background: #7c3aed; color: white; padding: 12px; font-weight: 800; font-size: 1rem; border-radius: 8px;">
+                💾 Guardar Configuración de Yape
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

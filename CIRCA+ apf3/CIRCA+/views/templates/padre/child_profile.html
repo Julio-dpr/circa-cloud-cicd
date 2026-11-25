@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil Escolar y Credencial QR de {{ student.first_name }} | CIRCA+{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Estilos de la Tarjeta / Credencial Escolar Oficial */
+    .circa-credential-card {
+        max-width: 440px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 2px solid var(--circa-green);
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 77, 32, 0.1);
+        overflow: hidden;
+        position: relative;
+    }
+    .credential-header {
+        background: var(--circa-green-dark);
+        color: white;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .credential-body {
+        padding: 20px;
+        display: flex;
+        gap: 18px;
+        align-items: center;
+    }
+    .credential-qr-box {
+        background: white;
+        padding: 6px;
+        border-radius: 8px;
+        border: 1.5px solid var(--circa-green);
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .credential-footer {
+        background: var(--circa-sillar);
+        border-top: 1px solid var(--circa-gray-200);
+        padding: 8px 16px;
+        font-size: 0.72rem;
+        color: var(--circa-gray-600);
+        display: flex;
+        justify-content: space-between;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .circa-credential-card, .circa-credential-card * {
+            visibility: visible;
+        }
+        .circa-credential-card {
+            position: absolute;
+            left: 50%;
+            top: 50px;
+            transform: translateX(-50%);
+            box-shadow: none;
+            border: 2px solid #000;
+        }
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado -->
+    <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('parent.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver a Mis Hijos
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Perfil Escolar: {{ student.first_name }} {{ student.last_name }}
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Código Estudiante: <strong>{{ student.student_code }}</strong> • DNI: <strong>{{ student.dni }}</strong> • {{ student.school_name }}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print();" class="btn btn-outline-white" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700;">
+                🖨️ Imprimir Credencial Escolar QR
+            </button>
+            <a href="{{ url_for('parent.recharge_yape', student_id=student.id) }}" class="btn btn-yellow" style="font-weight: 800;">
+                🟣 Recargar Saldo Yape
+            </a>
+        </div>
+    </div>
+
+    <!-- Sección Superior: Credencial Digital Imprimible y Balances -->
+    <div class="no-print" style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: flex-start; margin-bottom: 35px;">
+        
+        <!-- Credencial Escolar Oficial con Código QR -->
+        <div>
+            <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
+                🪪 Credencial Oficial y Código QR del Alumno:
+            </h3>
+
+            <div class="circa-credential-card">
+                <div class="credential-header">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <img src="{{ url_for('static', filename='img/logo_circa.png') }}" alt="CIRCA" style="width: 24px; height: 24px; background: white; border-radius: 4px; padding: 2px;">
+                        <span style="font-weight: 800; font-size: 0.82rem; letter-spacing: 0.04em;">RED DE COLEGIOS CATÓLICOS CIRCA</span>
+                    </div>
+                    <span style="font-size: 0.72rem; font-weight: 800; background: var(--circa-yellow); color: var(--circa-green-dark); padding: 2px 6px; border-radius: 4px;">
+                        ALUMNO
+                    </span>
+                </div>
+
+                <div class="credential-body">
+                    <div class="credential-qr-box">
+                        <img src="{{ qr_b64 }}" alt="QR Personal Alumno" style="width: 125px; height: 125px; display: block;">
+                        <div style="font-size: 0.65rem; color: var(--circa-gray-500); font-weight: 700; margin-top: 4px;">
+                            ID: {{ student.student_code }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--circa-gray-500); font-weight: 700;">Estudiante:</div>
+                        <h4 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin: 2px 0 6px;">
+                            {{ student.first_name }}<br>{{ student.last_name }}
+                        </h4>
+                        <div style="font-size: 0.8rem; color: var(--circa-gray-700); margin-bottom: 3px;">
+                            DNI: <strong>{{ student.dni }}</strong>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--circa-gray-700); margin-bottom: 3px;">
+                            Grado: <strong>{{ student.grade }} "{{ student.section }}"</strong>
+                        </div>
+                        <div style="font-size: 0.76rem; color: var(--circa-green); font-weight: 700;">
+                            {{ student.school_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="credential-footer">
+                    <span>Validez: Año Escolar 2026</span>
+                    <span>Obra del Padre Carlos Pozzo S.J.</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: var(--circa-gray-500);">
+                💡 El código QR es único y permanente. No expone datos privados.
+            </div>
+        </div>
+
+        <!-- Balances: CIRCA Coins y Billetera Monetaria -->
+        <div>
+            <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
+                💰 Billeteras Escolares del Estudiante:
+            </h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <!-- Monedas Educativas -->
+                <div style="background: var(--circa-white); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1.5px solid #fef3c7; border-top: 4px solid var(--circa-yellow);">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: #92400e;">CIRCA Coins (Educativas)</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: #b45309; line-height: 1.2; margin: 6px 0;">
+                        {{ coin_wallet.balance }} 🪙
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--circa-gray-600); margin: 0; line-height: 1.4;">
+                        Puntos de incentivo ganados por llegar antes de las 08:00 AM, participar en clase y talleres.
+                    </p>
+                </div>
+
+                <!-- Billetera Dinero en Soles -->
+                <div style="background: var(--circa-white); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1.5px solid #a7f3d0; border-top: 4px solid var(--circa-green);">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: #065f46;">Billetera de Dinero (Soles)</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: var(--circa-green); line-height: 1.2; margin: 6px 0;">
+                        S/. {{ "%.2f"|format(money_wallet.balance or 0.0) }}
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--circa-gray-600); margin: 0; line-height: 1.4;">
+                        Saldo monetario recargado por Yape para cafetín, fotocopias y materiales escolares.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Movimientos de Monedas Recientes -->
+            <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; color: var(--circa-gray-900); font-weight: 800; margin: 0;">
+                        Historial de Monedas CIRCA Coins
+                    </h4>
+                    <span style="font-size: 0.75rem; color: var(--circa-gray-500);">Últimos movimientos</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
+                    {% for ct in coin_transactions %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--circa-sillar); border-radius: 6px; font-size: 0.82rem;">
+                        <div>
+                            <strong>{{ ct.reason }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--circa-gray-500);">
+                                {{ ct.created_at }} {% if ct.teacher_name %}• Docente: {{ ct.teacher_name }}{% endif %}
+                            </div>
+                        </div>
+                        <span style="font-weight: 800; color: #b45309; font-size: 0.95rem;">
+                            +{{ ct.amount }} 🪙
+                        </span>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: var(--circa-gray-500); font-size: 0.82rem; padding: 10px;">
+                        Aún no registra movimientos de monedas.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección Inferior: Historial de Asistencia Escolar y Recargas Yape -->
+    <div class="no-print" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px;">
+        
+        <!-- Tabla de Asistencia y Puntualidad -->
+        <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 16px;">
+                📅 Historial de Asistencia y Puntualidad
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table-circa" style="font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora Llegada</th>
+                            <th>Estado</th>
+                            <th>Método</th>
+                            <th>Monedas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attendance_history %}
+                        <tr>
+                            <td><strong>{{ a.date }}</strong></td>
+                            <td style="font-family: monospace;">{{ a.arrival_time or '—' }}</td>
+                            <td>
+                                <span class="status-pill {{ a.status | replace(' ', '-') }}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="font-size: 0.75rem; background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">
+                                    {{ a.scan_method or 'QR' }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if a.coins_awarded and a.coins_awarded > 0 %}
+                                    <span style="font-weight: 800; color: #b45309;">+{{ a.coins_awarded }} 🪙</span>
+                                {% else %}
+                                    <span style="color: var(--circa-gray-400);">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--circa-gray-500); padding: 15px;">
+                                No hay registros de asistencia en el periodo.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historial de Recargas Monetarias -->
+        <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    💵 Movimientos de Dinero Real (Soles)
+                </h3>
+                <a href="{{ url_for('parent.recharge_yape', student_id=student.id) }}" class="btn btn-yellow btn-sm" style="font-weight: 800;">
+                    🟣 Recargar
+                </a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for mt in money_transactions %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #f8fafc; border: 1px solid var(--circa-gray-200); border-radius: 6px;">
+                    <div>
+                        <strong style="color: var(--circa-gray-900); font-size: 0.88rem;">{{ mt.description }}</strong>
+                        <div style="font-size: 0.72rem; color: var(--circa-gray-500);">
+                            {{ mt.created_at }} • Saldo posterior: S/. {{ "%.2f"|format(mt.balance_after) }}
+                        </div>
+                    </div>
+                    <span style="font-weight: 800; color: var(--circa-green); font-size: 1rem;">
+                        +S/. {{ "%.2f"|format(mt.amount) }}
+                    </span>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--circa-gray-500); padding: 20px;">
+                    No se registran movimientos de dinero aún.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

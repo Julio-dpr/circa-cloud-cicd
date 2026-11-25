@@ -1,0 +1,1313 @@
+/* ==========================================================================
+   CIRCA+ SISTEMA EDUCATIVO - DISEÑO INSTITUCIONAL
+   Paleta oficial del logo: Verde (#007A33), Amarillo (#F5B800), Rojo (#C8102E), Blanco (#FFFFFF)
+   ========================================================================== */
+
+:root {
+  /* Paleta Oficial CIRCA */
+  --circa-green-dark: #07471e;
+  --circa-green: #007A33;
+  --circa-green-light: #009a40;
+  --circa-green-soft: #e8f5e9;
+
+  --circa-yellow-dark: #d49800;
+  --circa-yellow: #F5B800;
+  --circa-yellow-light: #ffc72c;
+  --circa-yellow-soft: #fef9e7;
+
+  --circa-red-dark: #8c0d20;
+  --circa-red: #C8102E;
+  --circa-red-light: #e02441;
+  --circa-red-soft: #fdebee;
+
+  --circa-white: #ffffff;
+  --circa-sillar: #f8fafc;
+  --circa-gray-100: #f1f5f9;
+  --circa-gray-200: #e2e8f0;
+  --circa-gray-300: #cbd5e1;
+  --circa-gray-600: #475569;
+  --circa-gray-800: #1e293b;
+  --circa-gray-900: #0f172a;
+
+  /* Elevaciones minimalistas y sutiles */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 14px 0 rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 30px -4px rgba(0, 0, 0, 0.06);
+  --shadow-green: 0 4px 14px rgba(0, 122, 51, 0.15);
+  --shadow-yellow: 0 4px 14px rgba(245, 184, 0, 0.2);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+
+  /* Tipografía Minimalista Moderna: Arial */
+  --font-main: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-formal: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-serif: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+
+/* Reset y base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  background-color: var(--circa-sillar);
+  color: var(--circa-gray-800);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Franja Tricolor Institucional Minimalista (3px) */
+.circa-tricolor-bar {
+  height: 3px;
+  width: 100%;
+  display: flex;
+}
+.tricolor-strip.yellow { background-color: var(--circa-yellow); flex: 1; }
+.tricolor-strip.white  { background-color: var(--circa-white);  flex: 1; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+.tricolor-strip.green  { background-color: var(--circa-green);  flex: 1; }
+
+/* Barra Superior de Contacto */
+.top-bar {
+  background: var(--circa-green-dark);
+  color: #d1fae5;
+  font-size: 0.82rem;
+  padding: 6px 0;
+}
+.top-bar-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.top-bar a {
+  color: var(--circa-yellow);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Header & Navbar Principal Minimalista */
+.header-main {
+  background: var(--circa-white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--circa-gray-200);
+}
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+.brand-logo-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--circa-white);
+  padding: 3px;
+  border: 1px solid var(--circa-gray-300);
+  box-shadow: var(--shadow-sm);
+}
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+.brand-name {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--circa-green-dark);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.brand-name span {
+  color: var(--circa-red);
+}
+.brand-badge {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--circa-gray-600);
+  letter-spacing: 0.02em;
+}
+
+/* Menú de Navegación */
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.nav-item {
+  position: relative;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--circa-gray-800);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  letter-spacing: 0.01em;
+}
+.nav-link:hover {
+  background-color: var(--circa-green-soft);
+  color: var(--circa-green-dark);
+}
+.nav-link.active {
+  background-color: var(--circa-green);
+  color: var(--circa-white);
+}
+
+/* Botones de acción en navbar */
+.btn-nav-apply {
+  background: var(--circa-yellow);
+  color: var(--circa-green-dark) !important;
+  font-weight: 700 !important;
+  border-radius: var(--radius-full);
+  padding: 8px 16px !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-nav-apply:hover {
+  background: var(--circa-yellow-light) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-yellow);
+}
+
+.btn-nav-login {
+  border: 1.5px solid var(--circa-green);
+  color: var(--circa-green) !important;
+  border-radius: var(--radius-full);
+  padding: 7px 15px !important;
+  font-weight: 600;
+}
+.btn-nav-login:hover {
+  background-color: var(--circa-green) !important;
+  color: var(--circa-white) !important;
+}
+
+.btn-nav-user {
+  background: var(--circa-green-soft);
+  color: var(--circa-green-dark);
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  border: 1px solid var(--circa-green);
+}
+
+/* Contenido Principal */
+.main-content {
+  flex: 1;
+}
+
+/* Notificaciones Flash */
+.flash-container {
+  max-width: 1200px;
+  margin: 15px auto 0;
+  padding: 0 20px;
+}
+.alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  margin-bottom: 15px;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--circa-gray-200);
+  border-left: 3px solid transparent;
+}
+.alert-success {
+  background-color: var(--circa-green-soft);
+  color: var(--circa-green-dark);
+  border-left-color: var(--circa-green);
+}
+.alert-danger {
+  background-color: var(--circa-red-soft);
+  color: var(--circa-red-dark);
+  border-left-color: var(--circa-red);
+}
+.alert-warning {
+  background-color: var(--circa-yellow-soft);
+  color: #855c00;
+  border-left-color: var(--circa-yellow);
+}
+.alert-info {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border-left-color: #0284c7;
+}
+
+/* HERO SECTION INSTITUCIONAL */
+.hero-circa {
+  background: linear-gradient(135deg, var(--circa-green-dark) 0%, var(--circa-green) 70%, #0c572b 100%);
+  color: var(--circa-white);
+  padding: 55px 20px 70px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-circa::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(245, 184, 0, 0.25) 0%, rgba(200, 16, 46, 0.1) 60%, transparent 80%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 40px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--circa-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 18px;
+  border: 1px solid rgba(245, 184, 0, 0.3);
+}
+.hero-title {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 18px;
+  letter-spacing: -0.02em;
+}
+.hero-title .highlight-yellow {
+  color: var(--circa-yellow);
+}
+.hero-title .highlight-red {
+  color: #ff6b7e;
+}
+.hero-subtitle {
+  font-size: 1.05rem;
+  color: #e2f8eb;
+  margin-bottom: 28px;
+  max-width: 600px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Botones Principales Formales y Minimalistas */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+.btn-yellow {
+  background-color: var(--circa-yellow);
+  color: var(--circa-green-dark);
+  border-color: rgba(0, 0, 0, 0.05);
+}
+.btn-yellow:hover {
+  background-color: var(--circa-yellow-light);
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.25);
+}
+.btn-outline-white {
+  background-color: transparent;
+  color: var(--circa-white);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.btn-outline-white:hover {
+  background-color: var(--circa-white);
+  color: var(--circa-green-dark);
+}
+.btn-green {
+  background-color: var(--circa-green);
+  color: var(--circa-white);
+}
+.btn-green:hover {
+  background-color: var(--circa-green-light);
+  box-shadow: 0 4px 12px rgba(0, 122, 51, 0.2);
+}
+.btn-red {
+  background-color: var(--circa-red);
+  color: var(--circa-white);
+}
+.btn-red:hover {
+  background-color: var(--circa-red-dark);
+}
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* Tarjeta Destacada en Hero - Marco Minimalista */
+.hero-card {
+  background: var(--circa-white);
+  color: var(--circa-gray-800);
+  padding: 28px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--circa-gray-200);
+  position: relative;
+}
+.hero-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--circa-gray-200);
+}
+.hero-card-header h3 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--circa-green-dark);
+  font-weight: 700;
+}
+.hero-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+  text-align: center;
+}
+.stat-box {
+  background: var(--circa-gray-100);
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--circa-gray-200);
+  border-bottom: 2px solid var(--circa-green);
+}
+.stat-box.yellow { border-bottom-color: var(--circa-yellow); }
+.stat-box.red { border-bottom-color: var(--circa-red); }
+.stat-number {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--circa-green-dark);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--circa-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* Buscador Rápido de Ficha en Hero */
+.track-form-mini {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+.track-input {
+  flex: 1;
+  padding: 9px 14px;
+  border: 1px solid var(--circa-gray-300);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+}
+.track-input:focus {
+  border-color: var(--circa-green);
+  box-shadow: 0 0 0 2px rgba(0, 122, 51, 0.12);
+}
+
+/* SECCIONES Y CONTENEDORES */
+.section-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 20px;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 45px;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--circa-green);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--circa-green-soft);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  margin-bottom: 12px;
+  border: 1px solid rgba(0, 122, 51, 0.15);
+}
+.section-title {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--circa-green-dark);
+  letter-spacing: -0.02em;
+}
+.section-title span {
+  color: var(--circa-red);
+}
+.section-subtitle {
+  color: var(--circa-gray-600);
+  font-size: 1rem;
+  max-width: 680px;
+  margin: 10px auto 0;
+  line-height: 1.6;
+}
+
+/* GRID DE COLEGIOS DE ALTO SELVA ALEGRE - MARCOS MINIMALISTAS */
+.schools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 25px;
+}
+.school-card {
+  background: var(--circa-white);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--circa-gray-200);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+.school-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  border-color: var(--circa-gray-300);
+}
+.school-card-banner {
+  height: 105px;
+  background: linear-gradient(135deg, var(--circa-green) 0%, var(--circa-green-dark) 100%);
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: var(--circa-white);
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.school-badge-code {
+  background: var(--circa-yellow);
+  color: var(--circa-green-dark);
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.04em;
+}
+.school-vacancies-chip {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.school-card-body {
+  padding: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.school-card-title {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--circa-green-dark);
+  line-height: 1.35;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.school-card-motto {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--circa-red);
+  margin-bottom: 15px;
+}
+.school-meta-list {
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--circa-gray-600);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.school-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.school-meta-item strong {
+  color: var(--circa-gray-800);
+  font-weight: 600;
+}
+.school-card-footer {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--circa-gray-200);
+  display: flex;
+  gap: 10px;
+}
+
+/* SECCIÓN CONÓCENOS - PADRE CARLOS POZZO (MARCO MINIMALISTA) */
+.pozzo-feature {
+  background: var(--circa-white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--circa-gray-200);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+  padding: 35px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 35px;
+  align-items: center;
+}
+.pozzo-visual {
+  text-align: center;
+}
+.pozzo-emblem-box {
+  width: 170px;
+  height: 170px;
+  margin: 0 auto 15px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--circa-gray-200);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+.pozzo-emblem-box img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pozzo-quote {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--circa-green-dark);
+  margin-bottom: 16px;
+  line-height: 1.6;
+  position: relative;
+}
+.pozzo-quote::before {
+  content: '“';
+  font-size: 2.5rem;
+  color: var(--circa-yellow-dark);
+  position: absolute;
+  top: -18px;
+  left: -20px;
+}
+.pozzo-details p {
+  color: var(--circa-gray-600);
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+}
+
+/* PILARES / VALORES - DISEÑO MINIMALISTA */
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-top: 35px;
+}
+.value-card {
+  background: var(--circa-white);
+  padding: 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--circa-gray-200);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.value-icon {
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+}
+.value-card h4 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--circa-green-dark);
+  margin-bottom: 6px;
+}
+.value-card p {
+  font-size: 0.88rem;
+  color: var(--circa-gray-600);
+}
+
+/* FORMULARIO DE POSTULACIÓN / MATRÍCULA WIZARD - MINIMALISTA */
+.form-card {
+  background: var(--circa-white);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.04);
+  padding: 38px 34px;
+  border: 1px solid var(--circa-gray-200);
+  max-width: 850px;
+  margin: 0 auto;
+}
+.form-step-indicator {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 35px;
+  position: relative;
+}
+.form-step-indicator::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 30px;
+  right: 30px;
+  height: 3px;
+  background: var(--circa-gray-200);
+  z-index: 1;
+}
+.step-item {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.step-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--circa-gray-200);
+  color: var(--circa-gray-600);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 6px;
+  border: 3px solid var(--circa-white);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+}
+.step-item.active .step-circle {
+  background: var(--circa-green);
+  color: var(--circa-white);
+  border-color: var(--circa-yellow);
+}
+.step-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--circa-gray-600);
+  text-transform: uppercase;
+}
+.step-item.active .step-title {
+  color: var(--circa-green-dark);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.form-grid.full {
+  grid-template-columns: 1fr;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.form-group.span-2 {
+  grid-column: span 2;
+}
+.form-label {
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--circa-gray-800);
+  letter-spacing: 0.01em;
+}
+.form-label .req {
+  color: var(--circa-red);
+}
+.form-control {
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-family: var(--font-main);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  color: var(--circa-gray-800);
+  background-color: #ffffff;
+}
+.form-control:focus {
+  border-color: var(--circa-green);
+  box-shadow: 0 0 0 2px rgba(0, 122, 51, 0.12);
+}
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--circa-gray-800);
+  cursor: pointer;
+}
+.form-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--circa-green);
+}
+
+/* FICHA OFICIAL DE POSTULACIÓN / TICKET */
+.ticket-wrapper {
+  max-width: 800px;
+  margin: 20px auto 40px;
+  padding: 0 20px;
+}
+.official-ticket {
+  background: var(--circa-white);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--circa-gray-300);
+  overflow: hidden;
+  position: relative;
+}
+.ticket-header {
+  background: var(--circa-green-dark);
+  color: var(--circa-white);
+  padding: 22px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.ticket-header h2 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  letter-spacing: 0.01em;
+  font-size: 1.25rem;
+}
+.ticket-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.ticket-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  background: var(--circa-white);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.ticket-code-badge {
+  background: var(--circa-yellow);
+  color: var(--circa-green-dark);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+.ticket-body {
+  padding: 28px;
+}
+.ticket-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--circa-white);
+  border: 1px solid var(--circa-gray-200);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+}
+.status-pill {
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-pill.En-Revisión, .status-pill.en-revision {
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fef08a;
+}
+.status-pill.Aprobada, .status-pill.aprobada {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+.status-pill.Observada, .status-pill.observada {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+.status-pill.Matriculado, .status-pill.matriculado {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.ticket-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+.ticket-data-card {
+  background: var(--circa-white);
+  padding: 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--circa-gray-200);
+}
+.ticket-data-card h4 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  color: var(--circa-green-dark);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--circa-gray-200);
+  padding-bottom: 4px;
+}
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--circa-gray-200);
+}
+.ticket-row:last-child {
+  border-bottom: none;
+}
+.ticket-row-label {
+  color: var(--circa-gray-600);
+}
+.ticket-row-val {
+  font-weight: 700;
+  color: var(--circa-gray-800);
+  text-align: right;
+}
+
+.ticket-footer-print {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  background: var(--circa-gray-100);
+  border-top: 1px solid var(--circa-gray-200);
+}
+
+/* CATÁLOGO DE UNIFORMES - FOTOS REALES */
+.uniform-card-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 35px;
+  align-items: center;
+}
+.uniform-card {
+  background: var(--circa-white);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  margin-bottom: 35px;
+  border: 1px solid var(--circa-gray-200);
+}
+.uniform-img-container {
+  background: var(--circa-white);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--circa-gray-200);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  text-align: center;
+  position: relative;
+  max-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.uniform-img-container img {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  transition: transform 0.25s ease;
+}
+.uniform-img-container:hover img {
+  transform: scale(1.02);
+}
+.uniform-zoom-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.75);
+  color: white;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 900px) {
+  .uniform-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .uniform-img-container {
+    max-height: 400px;
+  }
+}
+.uniform-card-header {
+  padding: 20px 28px;
+  background: linear-gradient(135deg, var(--circa-green-dark) 0%, var(--circa-green) 100%);
+  color: var(--circa-white);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.uniform-card-header h2 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  letter-spacing: -0.01em;
+  font-size: 1.45rem;
+}
+.uniform-card-header.amarillo {
+  background: linear-gradient(135deg, #8a6500 0%, var(--circa-yellow-dark) 100%);
+  color: var(--circa-white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.uniform-card-header.rojo {
+  background: linear-gradient(135deg, var(--circa-red-dark) 0%, var(--circa-red) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.uniform-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.uniform-body {
+  padding: 30px;
+}
+.uniform-variants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  margin-top: 20px;
+}
+.uniform-variant-box {
+  background: var(--circa-sillar);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--circa-gray-200);
+  border-left: 3px solid var(--circa-green);
+}
+.uniform-variant-box h4 {
+  font-size: 1.05rem;
+  color: var(--circa-green-dark);
+  margin-bottom: 12px;
+}
+.uniform-pieces-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.uniform-pieces-list li {
+  position: relative;
+  padding-left: 22px;
+}
+.uniform-pieces-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--circa-green);
+  font-weight: 800;
+}
+
+/* DASHBOARD DIRECTIVO */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 30px;
+}
+.dashboard-sidebar {
+  background: var(--circa-white);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--circa-gray-200);
+  height: fit-content;
+}
+.dashboard-menu {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dashboard-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--circa-gray-800);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.dashboard-menu-link:hover {
+  background: var(--circa-green-soft);
+  color: var(--circa-green-dark);
+}
+.dashboard-menu-link.active {
+  background: var(--circa-green);
+  color: var(--circa-white);
+}
+
+.table-responsive {
+  overflow-x: auto;
+  background: var(--circa-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--circa-gray-200);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.data-table th {
+  background: var(--circa-green-dark);
+  color: var(--circa-white);
+  padding: 14px 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--circa-gray-200);
+  vertical-align: middle;
+}
+.data-table tr:hover {
+  background-color: var(--circa-yellow-soft);
+}
+
+/* PANTALLA DE LOGIN - MARCO MINIMALISTA Y FORMAL */
+.login-card {
+  max-width: 420px;
+  margin: 10px auto 40px;
+  background: var(--circa-white);
+  padding: 40px 32px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--circa-gray-200);
+  text-align: center;
+}
+.login-card h2 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--circa-green-dark);
+  margin-bottom: 6px;
+}
+.login-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  margin-bottom: 16px;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--circa-gray-200);
+}
+.demo-login-box {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--circa-gray-200);
+}
+.demo-login-box h5 {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--circa-gray-600);
+  margin-bottom: 12px;
+}
+
+/* FOOTER INSTITUCIONAL */
+.footer-main {
+  background: var(--circa-gray-900);
+  color: #cbd5e1;
+  margin-top: auto;
+  border-top: 2px solid var(--circa-yellow);
+}
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 50px 20px 30px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+}
+.footer-col h4 {
+  color: var(--circa-white);
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  position: relative;
+  padding-bottom: 8px;
+}
+.footer-col h4::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 35px;
+  height: 3px;
+  background: var(--circa-yellow);
+}
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer-links a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.footer-links a:hover {
+  color: var(--circa-yellow);
+}
+.footer-bottom {
+  border-top: 1px solid #334155;
+  padding: 20px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+  }
+  .pozzo-feature {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .nav-menu {
+    display: none; /* Podrá expandirse con botón hamburguesa */
+  }
+  .header-container {
+    padding: 10px 15px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-group.span-2 {
+    grid-column: span 1;
+  }
+  .ticket-data-grid {
+    grid-template-columns: 1fr;
+  }
+}

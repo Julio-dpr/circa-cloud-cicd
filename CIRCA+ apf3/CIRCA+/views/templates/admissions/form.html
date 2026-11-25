@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Postulación a Matrícula 2026 | Colegios CIRCA Alto Selva Alegre{% endblock %}
+
+{% block content %}
+<div class="section-wrapper">
+    <div class="section-header">
+        <span class="section-tag">Admisión Digital 2026</span>
+        <h1 class="section-title">Ficha de Postulación a <span>Matrícula</span></h1>
+        <p class="section-subtitle">
+            Completa los datos del menor postulante y del apoderado. Al enviar la solicitud, obtendrás tu <strong>Código Único de Ficha</strong> para el seguimiento de la vacante.
+        </p>
+    </div>
+
+    <div class="form-card">
+        <!-- Indicador de pasos visual -->
+        <div class="form-step-indicator">
+            <div class="step-item active">
+                <div class="step-circle">1</div>
+                <div class="step-title">Colegio y Nivel</div>
+            </div>
+            <div class="step-item active">
+                <div class="step-circle">2</div>
+                <div class="step-title">Estudiante</div>
+            </div>
+            <div class="step-item active">
+                <div class="step-circle">3</div>
+                <div class="step-title">Apoderado</div>
+            </div>
+            <div class="step-item active">
+                <div class="step-circle">4</div>
+                <div class="step-title">Requisitos</div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('admission.apply') }}" method="POST" id="admission-form">
+            <!-- PASO 1: SELECCIÓN DE COLEGIO Y GRADO -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; border-bottom: 2px solid var(--circa-yellow); padding-bottom: 6px; margin-bottom: 18px;">
+                    1. Selección Institucional (Alto Selva Alegre)
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label class="form-label">Colegio de Preferencia (CIRCA) <span class="req">*</span></label>
+                        <select name="school_id" class="form-control" required>
+                            <option value="">-- Seleccione el colegio de Alto Selva Alegre --</option>
+                            {% for school in schools %}
+                            <option value="{{ school.id }}" {% if selected_school_id == school.id %}selected{% endif %}>
+                                {{ school.name }} — {{ school.address }} ({{ school.available_vacancies }} vacantes)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nivel Educativo <span class="req">*</span></label>
+                        <select name="level" id="level" class="form-control" required>
+                            <option value="">-- Seleccionar Nivel --</option>
+                            <option value="Inicial">Nivel Inicial (3, 4 y 5 años)</option>
+                            <option value="Primaria" selected>Nivel Primaria (1° a 6°)</option>
+                            <option value="Secundaria">Nivel Secundaria (1° a 5°)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Grado al que Postula <span class="req">*</span></label>
+                        <select name="grade" id="grade" class="form-control" required data-selected="{{ form_data.grade if form_data else '' }}">
+                            <option value="">-- Seleccionar Grado --</option>
+                            <!-- Se puebla dinámicamente según el nivel -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 2: DATOS DEL ESTUDIANTE -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; border-bottom: 2px solid var(--circa-yellow); padding-bottom: 6px; margin-bottom: 18px;">
+                    2. Datos del Estudiante Postulante
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Nombres del Estudiante <span class="req">*</span></label>
+                        <input type="text" name="student_first_name" class="form-control" placeholder="Ej: Mateo André" value="{{ form_data.student_first_name if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Apellidos del Estudiante <span class="req">*</span></label>
+                        <input type="text" name="student_last_name" class="form-control" placeholder="Ej: Quispe Mamani" value="{{ form_data.student_last_name if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">DNI del Estudiante (8 dígitos) <span class="req">*</span></label>
+                        <input type="text" name="student_dni" class="form-control" placeholder="8 dígitos numéricos" maxlength="8" value="{{ form_data.student_dni if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha de Nacimiento <span class="req">*</span></label>
+                        <input type="date" name="student_birth_date" class="form-control" value="{{ form_data.student_birth_date if form_data else '2019-01-01' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Género</label>
+                        <select name="student_gender" class="form-control">
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Dirección Domiciliaria (Selva Alegre) <span class="req">*</span></label>
+                        <input type="text" name="student_address" class="form-control" placeholder="Ej: Av. Arequipa 312, P.J. Independencia" value="{{ form_data.student_address if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group span-2">
+                        <label class="form-check">
+                            <input type="checkbox" name="has_sis" checked>
+                            <span>El estudiante cuenta con Seguro Integral de Salud (SIS) o EsSalud vigente</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 3: DATOS DEL APODERADO -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; border-bottom: 2px solid var(--circa-yellow); padding-bottom: 6px; margin-bottom: 18px;">
+                    3. Datos del Padre, Madre o Apoderado Legal
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo del Apoderado <span class="req">*</span></label>
+                        <input type="text" name="parent_name" class="form-control" placeholder="Ej: Gladys Esperanza Mamani C." value="{{ form_data.parent_name if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Parentesco con el menor <span class="req">*</span></label>
+                        <select name="parent_relationship" class="form-control">
+                            <option value="Madre">Madre</option>
+                            <option value="Padre">Padre</option>
+                            <option value="Tutor Legal / Familiar">Tutor Legal / Familiar</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">DNI del Apoderado (8 dígitos) <span class="req">*</span></label>
+                        <input type="text" name="parent_dni" class="form-control" placeholder="8 dígitos numéricos" maxlength="8" value="{{ form_data.parent_dni if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Teléfono Celular / WhatsApp <span class="req">*</span></label>
+                        <input type="tel" name="parent_phone" class="form-control" placeholder="9 dígitos para avisos de vacante" maxlength="9" value="{{ form_data.parent_phone if form_data else '' }}" required>
+                    </div>
+
+                    <div class="form-group span-2">
+                        <label class="form-label">Correo Electrónico (Opcional)</label>
+                        <input type="email" name="parent_email" class="form-control" placeholder="correo@ejemplo.com" value="{{ form_data.parent_email if form_data else '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 4: DECLARACIÓN DE DOCUMENTOS -->
+            <div style="margin-bottom: 35px; background: var(--circa-sillar); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--circa-gray-200);">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
+                    4. Requisitos y Declaración de Documentos
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--circa-gray-600); margin-bottom: 15px;">
+                    Confirme que cuenta con la siguiente documentación en físico para presentar ante la Dirección de la institución al momento de la matrícula definitiva:
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label class="form-check">
+                        <input type="checkbox" name="doc_dni_student" checked required>
+                        <span>Copia simple del DNI del menor postulante (ambos lados legible).</span>
+                    </label>
+                    <label class="form-check">
+                        <input type="checkbox" name="doc_dni_parent" checked required>
+                        <span>Copia simple del DNI del padre, madre o apoderado.</span>
+                    </label>
+                    <label class="form-check">
+                        <input type="checkbox" name="doc_birth_cert" checked required>
+                        <span>Partida o Acta de Nacimiento original / certificada.</span>
+                    </label>
+                    <label class="form-check">
+                        <input type="checkbox" name="doc_previous_report" checked>
+                        <span>Informe de progreso o Libreta de notas del año anterior (para Primaria y Secundaria).</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button type="submit" class="btn btn-yellow btn-block" style="font-size: 1.1rem; padding: 15px;">
+                    ✨ Enviar Postulación y Generar Ficha Oficial
+                </button>
+                <div style="font-size: 0.8rem; color: var(--circa-gray-600); margin-top: 10px;">
+                    Al enviar, aceptas las disposiciones de convivencia escolar y el ideario cristiano de la Red CIRCA.
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

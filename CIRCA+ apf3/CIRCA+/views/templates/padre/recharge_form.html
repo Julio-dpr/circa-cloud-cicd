@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Recargar Saldo por Yape | CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <div style="max-width: 600px; margin: 0 auto; background: var(--circa-white); padding: 32px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid #7c3aed;">
+        <div style="margin-bottom: 22px;">
+            <a href="{{ url_for('parent.child_profile', student_id=student.id) }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al perfil de {{ student.first_name }}
+            </a>
+            <h2 style="font-size: 1.6rem; color: #581c87; font-weight: 800; margin-top: 6px;">
+                🟣 Recarga de Saldo Escolar por Yape
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--circa-gray-600);">
+                Beneficiario: <strong>{{ student.first_name }} {{ student.last_name }}</strong> (DNI: {{ student.dni }})
+            </p>
+        </div>
+
+        <!-- Banner con Datos Oficiales de Yape -->
+        <div style="background: #faf5ff; border: 1.5px solid #d8b4fe; border-radius: 10px; padding: 18px; margin-bottom: 24px; text-align: center;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: #7e22ce; letter-spacing: 0.04em;">
+                Cuenta Yape Oficial Autorizada
+            </div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: #581c87; margin: 4px 0;">
+                📱 {{ yape_settings.phone_number }}
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 700; color: #6b21a8;">
+                Titular: {{ yape_settings.holder_name }}
+            </div>
+            <p style="font-size: 0.8rem; color: var(--circa-gray-600); margin: 8px 0 0; line-height: 1.4;">
+                {{ yape_settings.instructions }}
+            </p>
+        </div>
+
+        <form action="{{ url_for('parent.recharge_yape', student_id=student.id) }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Monto Abonado en Soles (S/.) <span class="req">*</span></label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 12px; top: 10px; font-weight: 800; color: var(--circa-gray-600);">S/.</span>
+                    <input type="number" name="amount" step="0.50" min="1.00" class="form-control" placeholder="10.00" style="padding-left: 45px; font-size: 1.1rem; font-weight: 700;" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Código o Número de Operación de Referencia <span class="req">*</span></label>
+                <input type="text" name="reference_code" class="form-control" placeholder="Ej: 9481023 (aparece en tu comprobante Yape)" required>
+                <small style="color: var(--circa-gray-500); font-size: 0.75rem;">
+                    El administrador contrastará este código con la cuenta bancaria institucional.
+                </small>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Captura o Foto del Comprobante (Opcional)</label>
+                <input type="file" name="voucher" accept="image/*" class="form-control" style="padding: 7px;">
+            </div>
+
+            <div style="background: #fffbeb; border-left: 4px solid var(--circa-yellow); padding: 12px 14px; border-radius: 4px; font-size: 0.8rem; color: #854d0e; margin-bottom: 20px; line-height: 1.4;">
+                ⚠️ <strong>Regla de Seguridad:</strong> La solicitud ingresará con estado <strong>Pendiente de verificación</strong>. El dinero se acreditará únicamente cuando el Administrador verifique el abono real.
+            </div>
+
+            <button type="submit" class="btn btn-block" style="background: #7c3aed; color: white; padding: 12px; font-size: 1rem; font-weight: 800; border-radius: 8px;">
+                🟣 Enviar Solicitud de Recarga
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

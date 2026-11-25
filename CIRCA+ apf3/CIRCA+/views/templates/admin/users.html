@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios | Administración CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel Admin
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Gestión de Usuarios y Roles Institucionales
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Administra las cuentas de Docentes, Padres de familia, Directores y Administradores.
+            </div>
+        </div>
+
+        <button onclick="document.getElementById('modal-new-user').style.display='block';" class="btn btn-green" style="font-weight: 800; padding: 10px 18px;">
+            ➕ Crear Nuevo Usuario
+        </button>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div style="background: var(--circa-white); padding: 18px 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 25px; border: 1px solid var(--circa-gray-200);">
+        <form action="{{ url_for('admin.users_list') }}" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 180px;">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-600); text-transform: uppercase;">Filtrar por Rol:</label>
+                <select name="rol" class="form-control" style="margin-top: 4px;">
+                    <option value="">-- Todos los roles --</option>
+                    <option value="docente" {% if selected_role == 'docente' %}selected{% endif %}>Docentes</option>
+                    <option value="padre" {% if selected_role == 'padre' %}selected{% endif %}>Padres de Familia</option>
+                    <option value="director" {% if selected_role == 'director' %}selected{% endif %}>Directores</option>
+                    <option value="admin" {% if selected_role == 'admin' %}selected{% endif %}>Administradores</option>
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 220px;">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-600); text-transform: uppercase;">Buscar por Nombre / DNI / Usuario:</label>
+                <input type="text" name="q" value="{{ search_query or '' }}" class="form-control" placeholder="Ej: Marcos, 29487654..." style="margin-top: 4px;">
+            </div>
+
+            <button type="submit" class="btn btn-yellow" style="padding: 10px 20px; font-weight: 700;">
+                🔍 Filtrar
+            </button>
+            <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-white" style="border: 1px solid var(--circa-gray-300);">
+                Limpiar
+            </a>
+        </form>
+    </div>
+
+    <!-- Tabla de Usuarios -->
+    <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+        <div class="table-responsive">
+            <table class="table-circa">
+                <thead>
+                    <tr>
+                        <th>Usuario / Rol</th>
+                        <th>Nombres y Apellidos</th>
+                        <th>DNI / Teléfono</th>
+                        <th>Colegio Asignado</th>
+                        <th>Grado / Aula</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--circa-green-dark); font-size: 0.95rem;">{{ u.username }}</strong><br>
+                            <span class="status-pill {% if u.role == 'admin' %}Aprobada{% elif u.role == 'director' %}Destacado{% elif u.role == 'docente' %}En-Revisión{% else %}Observada{% endif %}" style="font-size: 0.72rem; padding: 2px 8px; text-transform: uppercase;">
+                                {{ u.role }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--circa-gray-900);">{{ u.full_name }}</strong><br>
+                            <span style="font-size: 0.75rem; color: var(--circa-gray-500);">{{ u.email or 'Sin correo registrado' }}</span>
+                        </td>
+                        <td>
+                            DNI: <strong>{{ u.dni or '—' }}</strong><br>
+                            Tel: {{ u.phone or '—' }}
+                        </td>
+                        <td>
+                            {{ u.school_name or 'Acceso General Red CIRCA' }}
+                        </td>
+                        <td>
+                            {% if u.assigned_grade %}
+                                <strong>{{ u.assigned_grade }}</strong> "{{ u.assigned_section or 'A' }}"
+                            {% else %}
+                                <span style="color: var(--circa-gray-400);">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_active == 1 %}
+                                <span style="color: var(--circa-green); font-weight: 800; font-size: 0.8rem;">● Activo</span>
+                            {% else %}
+                                <span style="color: var(--circa-red); font-weight: 800; font-size: 0.8rem;">● Bloqueado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                {% if u.role == 'docente' %}
+                                <button type="button" class="btn btn-outline-white btn-sm" style="font-size: 0.72rem; padding: 3px 7px; color: var(--circa-green); font-weight: 700; border-color: #86efac;" onclick="openEditTeacherModal({{ u.id }}, '{{ u.full_name }}', '{{ u.school_id or '' }}', '{{ u.assigned_grade or '' }}', '{{ u.assigned_section or 'A' }}', '{{ u.dni or '' }}', '{{ u.phone or '' }}', '{{ u.email or '' }}')" title="Asignar o Modificar Aula">
+                                    🏫 Aula
+                                </button>
+                                {% endif %}
+
+                                <!-- Toggle Bloqueo -->
+                                <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST">
+                                    <input type="hidden" name="is_active" value="{{ 0 if u.is_active == 1 else 1 }}">
+                                    <button type="submit" class="btn btn-outline-white btn-sm" style="font-size: 0.72rem; padding: 3px 7px;" title="Cambiar estado">
+                                        {% if u.is_active == 1 %}🚫 Bloquear{% else %}✅ Desbloquear{% endif %}
+                                    </button>
+                                </form>
+
+                                <!-- Reset Password -->
+                                <form action="{{ url_for('admin.reset_password', user_id=u.id) }}" method="POST" onsubmit="return confirm('¿Restablecer contraseña a circa2026?');">
+                                    <button type="submit" class="btn btn-outline-white btn-sm" style="font-size: 0.72rem; padding: 3px 7px;" title="Reset Password">
+                                        🔑 Reset
+                                    </button>
+                                </form>
+
+                                {% if u.username != 'admin.circa' and u.id != session.get('user_id') %}
+                                <!-- Eliminar Usuario -->
+                                <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar la cuenta de {{ u.full_name }}? Esta acción no se puede deshacer.');">
+                                    <button type="submit" class="btn btn-outline-white btn-sm" style="font-size: 0.72rem; padding: 3px 7px; color: #dc2626; border-color: #fca5a5;" title="Eliminar definitivamente esta cuenta">
+                                        🗑️ Quitar
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Crear Usuario -->
+<div id="modal-new-user" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: white; max-width: 580px; margin: 50px auto; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 1.3rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                ➕ Crear Nueva Cuenta de Usuario
+            </h3>
+            <button onclick="document.getElementById('modal-new-user').style.display='none';" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <form action="{{ url_for('admin.create_user') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Rol del Usuario <span class="req">*</span></label>
+                    <select name="role" id="user-role-select" class="form-control" required>
+                        <option value="docente" selected>Docente</option>
+                        <option value="padre">Padre de Familia</option>
+                        <option value="director">Director</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Colegio Asignado</label>
+                    <select name="school_id" class="form-control">
+                        <option value="">-- Toda la Red CIRCA --</option>
+                        {% for s in schools %}
+                        <option value="{{ s.id }}">{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Nombres y Apellidos Completos <span class="req">*</span></label>
+                <input type="text" name="full_name" class="form-control" placeholder="Ej: Prof. Sonia Medina Quispe" required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Nombre de Usuario <span class="req">*</span></label>
+                    <input type="text" name="username" class="form-control" placeholder="Ej: sonia.medina" required>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Contraseña Inicial <span class="req">*</span></label>
+                    <input type="password" name="password" class="form-control" value="circa2026" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">DNI</label>
+                    <input type="text" name="dni" maxlength="8" class="form-control" placeholder="8 dígitos">
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Teléfono / Celular</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="9 dígitos">
+                </div>
+            </div>
+
+            <!-- Asignación de Aula para el Docente (Nivel, Grado y Sección) -->
+            <div id="teacher-classroom-box" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 16px; margin: 15px 0; text-align: left;">
+                <div style="font-weight: 800; color: #166534; font-size: 0.92rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                    <span>🏫</span> Asignación de Aula para Toma de Asistencia
+                </div>
+                <p style="font-size: 0.78rem; color: #15803d; margin-bottom: 12px; margin-top: 0;">
+                    Selecciona el nivel y grado asignado al docente para que sus listas de asistencia QR carguen automáticamente a sus alumnos.
+                </p>
+
+                <!-- Botones de Nivel -->
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                        Nivel Educativo:
+                    </label>
+                    <div style="display: flex; gap: 8px; margin-top: 6px;">
+                        <button type="button" class="btn-level-docente" data-level="Inicial" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                            🧒 Inicial
+                        </button>
+                        <button type="button" class="btn-level-docente active" data-level="Primaria" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid var(--circa-green); background: var(--circa-green); color: white; font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+                            📘 Primaria
+                        </button>
+                        <button type="button" class="btn-level-docente" data-level="Secundaria" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                            🎓 Secundaria
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                            Grado Asignado:
+                        </label>
+                        <select name="assigned_grade" id="modal-assigned-grade" class="form-control" style="background: white; border: 1.5px solid #86efac; font-weight: 700; margin-top: 4px;">
+                            <!-- Poblado dinámicamente -->
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                            Sección Asignada:
+                        </label>
+                        <select name="assigned_section" id="modal-assigned-section" class="form-control" style="background: white; border: 1.5px solid #86efac; font-weight: 700; margin-top: 4px;">
+                            <option value="A" selected>Sección "A"</option>
+                            <option value="B">Sección "B"</option>
+                            <option value="C">Sección "C"</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block" style="padding: 12px; font-weight: 800; font-size: 1rem; margin-top: 15px;">
+                ✅ Registrar Usuario en el Sistema
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para Asignar/Editar Aula de Docente Existente -->
+<div id="modal-edit-teacher" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: white; max-width: 540px; margin: 60px auto; padding: 28px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-top: 4px solid var(--circa-green);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+            <h3 style="font-size: 1.25rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                🏫 Asignar Aula a Docente
+            </h3>
+            <button onclick="document.getElementById('modal-edit-teacher').style.display='none';" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <form id="form-edit-teacher" action="" method="POST">
+            <input type="hidden" name="role" value="docente">
+            <input type="hidden" name="full_name" id="edit-teacher-fullname">
+            <input type="hidden" name="dni" id="edit-teacher-dni">
+            <input type="hidden" name="phone" id="edit-teacher-phone">
+            <input type="hidden" name="email" id="edit-teacher-email">
+
+            <div style="background: #f8fafc; border: 1px solid var(--circa-gray-200); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+                <div style="font-size: 0.78rem; color: var(--circa-gray-500); text-transform: uppercase; font-weight: 700;">Docente:</div>
+                <div id="edit-teacher-display-name" style="font-size: 1.05rem; font-weight: 800; color: var(--circa-gray-900);">Profesor</div>
+            </div>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 16px;">
+                <label class="form-label">Colegio Asignado</label>
+                <select name="school_id" id="edit-teacher-school" class="form-control" required>
+                    {% for s in schools %}
+                    <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 16px; margin-bottom: 18px; text-align: left;">
+                <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                    1. Nivel Educativo:
+                </label>
+                <div style="display: flex; gap: 8px; margin-top: 6px; margin-bottom: 14px;">
+                    <button type="button" class="btn-edit-level" data-level="Inicial" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                        🧒 Inicial
+                    </button>
+                    <button type="button" class="btn-edit-level" data-level="Primaria" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid var(--circa-green); background: var(--circa-green); color: white; font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+                        📘 Primaria
+                    </button>
+                    <button type="button" class="btn-edit-level" data-level="Secundaria" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                        🎓 Secundaria
+                    </button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                            2. Grado Asignado:
+                        </label>
+                        <select name="assigned_grade" id="edit-teacher-grade" class="form-control" style="background: white; border: 1.5px solid #86efac; font-weight: 700; margin-top: 4px;" required>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                            3. Sección Asignada:
+                        </label>
+                        <select name="assigned_section" id="edit-teacher-section" class="form-control" style="background: white; border: 1.5px solid #86efac; font-weight: 700; margin-top: 4px;" required>
+                            <option value="A">Sección "A"</option>
+                            <option value="B">Sección "B"</option>
+                            <option value="C">Sección "C"</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block" style="padding: 11px; font-weight: 800; font-size: 0.95rem;">
+                💾 Guardar Asignación de Aula
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+const gradesMap = {
+    'Inicial': ['Inicial 3 Años', 'Inicial 4 Años', 'Inicial 5 Años'],
+    'Primaria': ['1° de Primaria', '2° de Primaria', '3° de Primaria', '4° de Primaria', '5° de Primaria', '6° de Primaria'],
+    'Secundaria': ['1° de Secundaria', '2° de Secundaria', '3° de Secundaria', '4° de Secundaria', '5° de Secundaria']
+};
+
+function openEditTeacherModal(userId, fullName, schoolId, assignedGrade, assignedSection, dni, phone, email) {
+    document.getElementById('modal-edit-teacher').style.display = 'block';
+    document.getElementById('form-edit-teacher').action = "/admin/usuarios/" + userId + "/editar";
+    document.getElementById('edit-teacher-display-name').innerText = fullName;
+    document.getElementById('edit-teacher-fullname').value = fullName;
+    document.getElementById('edit-teacher-dni').value = dni || '';
+    document.getElementById('edit-teacher-phone').value = phone || '';
+    document.getElementById('edit-teacher-email').value = email || '';
+
+    if (schoolId) {
+        document.getElementById('edit-teacher-school').value = schoolId;
+    }
+    if (assignedSection) {
+        document.getElementById('edit-teacher-section').value = assignedSection;
+    }
+
+    // Detect level from grade
+    let detectedLevel = 'Primaria';
+    if (assignedGrade && assignedGrade.includes('Secundaria')) detectedLevel = 'Secundaria';
+    if (assignedGrade && assignedGrade.includes('Inicial')) detectedLevel = 'Inicial';
+
+    updateEditGradeOptions(detectedLevel, assignedGrade);
+
+    document.querySelectorAll('.btn-edit-level').forEach(btn => {
+        if (btn.getAttribute('data-level') === detectedLevel) {
+            btn.style.background = 'var(--circa-green)';
+            btn.style.color = 'white';
+            btn.style.borderColor = 'var(--circa-green)';
+            btn.style.fontWeight = '800';
+        } else {
+            btn.style.background = 'white';
+            btn.style.color = '#334155';
+            btn.style.borderColor = '#cbd5e1';
+            btn.style.fontWeight = '700';
+        }
+    });
+}
+
+function updateEditGradeOptions(level, selectedGrade) {
+    const editGradeSelect = document.getElementById('edit-teacher-grade');
+    if (!editGradeSelect) return;
+    editGradeSelect.innerHTML = '';
+    const grades = gradesMap[level] || [];
+    grades.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        if (selectedGrade && g === selectedGrade) opt.selected = true;
+        editGradeSelect.appendChild(opt);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const gradeSelect = document.getElementById('modal-assigned-grade');
+    const levelBtns = document.querySelectorAll('.btn-level-docente');
+    const roleSelect = document.getElementById('user-role-select');
+    const classroomBox = document.getElementById('teacher-classroom-box');
+
+    function updateGradeOptions(level) {
+        if (!gradeSelect) return;
+        gradeSelect.innerHTML = '';
+        const grades = gradesMap[level] || [];
+        grades.forEach(g => {
+            const opt = document.createElement('option');
+            opt.value = g;
+            opt.textContent = g;
+            gradeSelect.appendChild(opt);
+        });
+    }
+
+    levelBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            levelBtns.forEach(b => {
+                b.style.background = 'white';
+                b.style.color = '#334155';
+                b.style.borderColor = '#cbd5e1';
+                b.style.fontWeight = '700';
+            });
+            this.style.background = 'var(--circa-green)';
+            this.style.color = 'white';
+            this.style.borderColor = 'var(--circa-green)';
+            this.style.fontWeight = '800';
+
+            updateGradeOptions(this.getAttribute('data-level'));
+        });
+    });
+
+    document.querySelectorAll('.btn-edit-level').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-edit-level').forEach(b => {
+                b.style.background = 'white';
+                b.style.color = '#334155';
+                b.style.borderColor = '#cbd5e1';
+                b.style.fontWeight = '700';
+            });
+            this.style.background = 'var(--circa-green)';
+            this.style.color = 'white';
+            this.style.borderColor = 'var(--circa-green)';
+            this.style.fontWeight = '800';
+
+            updateEditGradeOptions(this.getAttribute('data-level'));
+        });
+    });
+
+    if (roleSelect && classroomBox) {
+        roleSelect.addEventListener('change', function() {
+            classroomBox.style.display = (this.value === 'docente') ? 'block' : 'none';
+        });
+    }
+
+    // Inicializar modal crear con Primaria
+    updateGradeOptions('Primaria');
+});
+</script>
+{% endblock %}
+

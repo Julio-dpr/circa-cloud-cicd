@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Publicar Comunicados y Circulares | CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 30px;">
+    <!-- Encabezado -->
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('dashboard.overview') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel Directivo
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Muro y Emisión de Comunicados Oficiales
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Publica circulares institucionales para padres de familia y comunidad educativa de la Red CIRCA.
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.1fr 1.3fr; gap: 30px; align-items: flex-start;">
+        <!-- Formulario de Nuevo Comunicado -->
+        <div
+            style="background: var(--circa-white); padding: 30px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.03); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-yellow);">
+            <h3 style="font-size: 1.25rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 18px;">
+                Redactar Nuevo Comunicado
+            </h3>
+
+            <form action="{{ url_for('dashboard.announcements') }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Alcance / Destinatario:</label>
+                    <select name="school_id" class="form-control">
+                        <option value=""> Toda la Red CIRCA (General)</option>
+                        {% for s in schools %}
+                        <option value="{{ s.id }}">{{ s.name }} (Exclusivo)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Título del Comunicado o Circular <span class="req">*</span></label>
+                    <input type="text" name="title" class="form-control"
+                        placeholder="Ej: Cronograma de Entrevistas para Matrícula 2026" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Categoría:</label>
+                        <select name="category" class="form-control">
+                            <option value="Matrícula">Matrícula y Vacantes</option>
+                            <option value="Académico">Académico / Clases</option>
+                            <option value="Pastoral">Pastoral / Religioso</option>
+                            <option value="APAFA">APAFA / Padres</option>
+                            <option value="Urgente">Aviso Urgente</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Prioridad:</label>
+                        <select name="priority" class="form-control">
+                            <option value="Normal">Normal</option>
+                            <option value="Destacado">Destacado</option>
+                            <option value="Urgente">Urgente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contenido del Comunicado <span class="req">*</span></label>
+                    <textarea name="content" class="form-control" rows="5"
+                        placeholder="Escriba aquí los detalles del anuncio, fechas, horarios y recomendaciones para los padres de familia..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-yellow btn-block" style="padding: 12px; font-size: 1rem;">
+                    📢 Publicar Comunicado Oficial
+                </button>
+            </form>
+        </div>
+
+        <!-- Lista de Comunicados Recientes -->
+        <div
+            style="background: var(--circa-white); padding: 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <h3 style="font-size: 1.25rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 18px;">
+                📋 Comunicados Publicados Recientes
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for n in announcements %}
+                <div
+                    style="border-left: 4px solid {% if n.priority == 'Destacado' %}var(--circa-yellow){% elif n.priority == 'Urgente' %}var(--circa-red){% else %}var(--circa-green){% endif %}; padding: 14px; background: var(--circa-sillar); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                        <span
+                            style="font-size: 0.72rem; font-weight: 800; background: rgba(0,0,0,0.06); padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase;">
+                            {{ n.category }}
+                        </span>
+                        <span style="font-size: 0.75rem; color: var(--circa-gray-600);">
+                            {{ n.created_at }}
+                        </span>
+                    </div>
+                    <h4 style="font-size: 1.05rem; color: var(--circa-gray-900); font-weight: 800; margin-bottom: 6px;">
+                        {{ n.title }}
+                    </h4>
+                    <p style="font-size: 0.88rem; color: var(--circa-gray-700); line-height: 1.5; margin-bottom: 8px;">
+                        {{ n.content }}
+                    </p>
+                    <div style="font-size: 0.75rem; color: var(--circa-green-dark); font-weight: 700;">
+                        Emisor: {{ n.author }} {% if n.school_name %}• {{ n.school_name }}{% else %}• Red CIRCA
+                        Arequipa{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

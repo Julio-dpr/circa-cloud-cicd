@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Talleres Escolares y CIRCA Coins | Docencia CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('teacher.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel de Docente
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                🏆 Talleres Escolares y Actividades Extracurriculares
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Fomenta la música, robótica, pastoral y deporte mediante incentivos en CIRCA Coins.
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; align-items: flex-start;">
+        <!-- Formulario de Registro de Asistencia a Taller -->
+        <div style="background: var(--circa-white); padding: 25px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-green);">
+            <h3 style="font-size: 1.2rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 15px;">
+                ✍️ Premiar Asistencia a Taller
+            </h3>
+
+            <form action="{{ url_for('teacher.workshops') }}" method="POST">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Taller Escolar <span class="req">*</span></label>
+                    <select name="workshop_id" class="form-control" required>
+                        <option value="">-- Seleccionar Taller --</option>
+                        {% for w in workshops %}
+                        <option value="{{ w.id }}">{{ w.title }} (+{{ w.default_coins }} Coins)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Estudiante Participante <span class="req">*</span></label>
+                    <select name="student_id" class="form-control" required>
+                        <option value="">-- Seleccionar Alumno --</option>
+                        {% for st in students %}
+                        <option value="{{ st.id }}">{{ st.last_name }}, {{ st.first_name }} ({{ st.dni }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Observaciones o Logro en la Sesión</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Ej: Puntualidad y práctica destacada con el instrumento musical">
+                </div>
+
+                <button type="submit" class="btn btn-green btn-block" style="padding: 12px; font-weight: 800;">
+                    🪙 Acreditar Monedas por Taller
+                </button>
+            </form>
+        </div>
+
+        <!-- Catálogo de Talleres Disponibles -->
+        <div style="background: var(--circa-white); padding: 25px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <h3 style="font-size: 1.2rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 15px;">
+                Catálogo de Talleres Oficiales CIRCA
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for w in workshops %}
+                <div style="border-left: 4px solid var(--circa-yellow); padding: 14px; background: var(--circa-sillar); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h4 style="font-size: 1.05rem; color: var(--circa-green-dark); font-weight: 800; margin: 0 0 4px;">
+                            {{ w.title }}
+                        </h4>
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 2px 8px; border-radius: 12px;">
+                            🪙 +{{ w.default_coins }} Coins
+                        </span>
+                    </div>
+                    <p style="font-size: 0.84rem; color: var(--circa-gray-700); margin: 4px 0 6px;">
+                        {{ w.description }}
+                    </p>
+                    <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 700;">
+                        Instructor: {{ w.instructor_name or 'Personal CIRCA' }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

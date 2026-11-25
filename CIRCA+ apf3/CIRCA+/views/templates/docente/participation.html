@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Premiar Participación en Clase | Docencia CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <div style="max-width: 650px; margin: 0 auto; background: var(--circa-white); padding: 30px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-yellow);">
+        <div style="margin-bottom: 20px;">
+            <a href="{{ url_for('teacher.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel de Docente
+            </a>
+            <h2 style="font-size: 1.6rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 6px;">
+                ⭐ Premiar Participación en Clase
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--circa-gray-600);">
+                Asigna monedas virtuales educativas <strong>CIRCA Coins</strong> para reconocer el esfuerzo, respuestas destacadas, trabajo colaborativo o intervenciones orales en clase.
+            </p>
+        </div>
+
+        <form action="{{ url_for('teacher.participation') }}" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Seleccionar Estudiante <span class="req">*</span></label>
+                <select name="student_id" class="form-control" required style="font-size: 1rem; padding: 10px;">
+                    <option value="">-- Seleccione alumno de la lista --</option>
+                    {% for st in students %}
+                    <option value="{{ st.id }}">{{ st.last_name }}, {{ st.first_name }} (Saldo actual: {{ st.coin_balance }} 🪙)</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Área / Materia <span class="req">*</span></label>
+                    <select name="subject" class="form-control" required>
+                        <option value="Matemáticas">Matemáticas y Razonamiento</option>
+                        <option value="Comunicación">Comunicación y Lectura</option>
+                        <option value="Ciencia y Tecnología">Ciencia y Tecnología</option>
+                        <option value="Educación Religiosa y Valores">Educación Religiosa y Valores</option>
+                        <option value="Personal Social">Personal Social e Historia</option>
+                        <option value="Arte y Cultura">Arte y Expresión Cultural</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Recompensa CIRCA Coins <span class="req">*</span></label>
+                    <select name="amount" class="form-control" required>
+                        <option value="1">+1 CIRCA Coin (Aporte en clase)</option>
+                        <option value="2">+2 CIRCA Coins (Buena intervención)</option>
+                        <option value="3" selected>+3 CIRCA Coins (Participación destacada)</option>
+                        <option value="5">+5 CIRCA Coins (Resolución excelente / Liderazgo)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Motivo o Descripción de la Intervención <span class="req">*</span></label>
+                <input type="text" name="reason" class="form-control" placeholder="Ej: Resolvió correctamente el problema en pizarra y explicó a sus compañeros" required>
+            </div>
+
+            <button type="submit" class="btn btn-yellow btn-block" style="padding: 12px; font-weight: 800; font-size: 1rem; margin-top: 10px;">
+                🪙 Otorgar Recompensa al Alumno
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

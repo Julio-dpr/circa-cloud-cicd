@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Colegios CIRCA en Alto Selva Alegre | Directorio y Vacantes{% endblock %}
+
+{% block content %}
+<div class="section-wrapper">
+    <div class="section-header">
+        <span class="section-tag">Red Escolar de Convenio</span>
+        <h1 class="section-title">Colegios CIRCA en <span>Alto Selva Alegre</span></h1>
+        <p class="section-subtitle">
+            Explora las instituciones educativas de convenio en el distrito de Alto Selva Alegre, Arequipa. Revisa sus niveles educativos, vacantes disponibles y postula en línea.
+        </p>
+    </div>
+
+    <!-- Barra de resumen distrital minimalista -->
+    <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 20px 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); border: 1px solid var(--circa-gray-200); border-left: 3px solid var(--circa-yellow); margin-bottom: 35px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h4 style="color: var(--circa-green-dark); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em;">Distrito: Alto Selva Alegre (UGEL Arequipa Sur)</h4>
+            <div style="color: var(--circa-gray-600); font-size: 0.85rem;">4 Colegios de Convenio • Gratuidad de Matrícula MINEDU</div>
+        </div>
+        <div style="display: flex; gap: 24px;">
+            <div style="text-align: right;">
+                <div style="font-size: 1.35rem; font-weight: 700; color: var(--circa-green); line-height: 1;">{{ stats.total_available }}</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600;">VACANTES DISPONIBLES</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.4rem; font-weight: 800; color: var(--circa-green-dark); line-height: 1;">{{ stats.total_capacity }}</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600;">CAPACIDAD TOTAL</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid de Colegios -->
+    <div class="schools-grid">
+        {% for school in schools %}
+        <div class="school-card">
+            <div class="school-card-banner" style="background: linear-gradient(135deg, {{ school.color_accent }} 0%, #073819 100%); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {% if school.code == 'SMP-ASA' %}
+                    <div style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_san_martin.png') }}" alt="Escudo San Martín" style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% elif school.code == 'SRL-ASA' %}
+                    <div style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_santa_rosa.png') }}" alt="Insignia Santa Rosa" style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% elif school.code == 'SJO-ASA' %}
+                    <div style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_san_jose.png') }}" alt="Insignia San José" style="height: 24px; width: auto; object-fit: contain; border-radius: 50%;">
+                    </div>
+                    {% elif school.code == 'NSG-ASA' %}
+                    <div style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_guadalupe.png') }}" alt="Insignia Guadalupe" style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% endif %}
+                    <span class="school-badge-code">{{ school.code }}</span>
+                </div>
+                <span class="school-vacancies-chip">
+                    🟢 {{ school.available_vacancies }} vacantes
+                </span>
+            </div>
+
+            <div class="school-card-body">
+                <h3 class="school-card-title">{{ school.name }}</h3>
+                <div class="school-card-motto">“{{ school.motto }}”</div>
+
+                <p style="font-size: 0.88rem; color: var(--circa-gray-600); margin-bottom: 16px; line-height: 1.5;">
+                    {{ school.description.split('\n\n')[0] if '\n\n' in school.description else school.description }}
+                </p>
+
+                <ul class="school-meta-list">
+                    <li class="school-meta-item">
+                        <span>📍</span>
+                        <div><strong>Ubicación:</strong> {{ school.address }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>🎓</span>
+                        <div><strong>Niveles:</strong> {{ school.levels }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>⏰</span>
+                        <div><strong>Turnos:</strong> {{ school.shifts }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>📞</span>
+                        <div><strong>Teléfono:</strong> {{ school.phone }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>👤</span>
+                        <div><strong>Director(a):</strong> {{ school.director_name }}</div>
+                    </li>
+                </ul>
+
+                {% if school.code == 'SMP-ASA' %}
+                <div style="margin-bottom: 15px; padding: 10px 14px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 700; color: var(--circa-green-dark); line-height: 1.2;">
+                            Recorrido en Video Disponible
+                        </div>
+                        <div style="font-size: 0.74rem; font-weight: 500; color: var(--circa-gray-600); margin-top: 2px;">
+                            Mira el colegio por dentro
+                        </div>
+                    </div>
+                    <a href="{{ url_for('school.detail', school_id=school.id) }}#video-recorrido" class="btn btn-sm btn-green" style="font-size: 0.76rem; padding: 5px 12px; text-decoration: none; font-weight: 700;">
+                        Ver Video ▶
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="school-card-footer">
+                    <a href="{{ url_for('admission.apply', colegio=school.id) }}" class="btn btn-yellow btn-sm" style="flex: 1;">
+                        ✍️ Postular Aquí
+                    </a>
+                    <a href="{{ url_for('school.detail', school_id=school.id) }}" class="btn btn-green btn-sm" style="background: var(--circa-green-soft); color: var(--circa-green-dark); border: 1px solid var(--circa-green);">
+                        Ficha Técnica
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

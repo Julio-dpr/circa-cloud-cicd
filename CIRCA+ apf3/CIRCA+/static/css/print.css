@@ -1,0 +1,35 @@
+/* Estilos para impresión de la Ficha Oficial de Admisión / Matrícula CIRCA+ */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+  .top-bar, .header-main, .footer-main, .btn, .flash-container, .no-print {
+    display: none !important;
+  }
+  .ticket-wrapper {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .official-ticket {
+    box-shadow: none !important;
+    border: 1.5px solid #007A33 !important;
+  }
+  .ticket-header {
+    background: #007A33 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ticket-code-badge {
+    background: #F5B800 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .status-pill {
+    border: 1px solid #000000 !important;
+  }
+}

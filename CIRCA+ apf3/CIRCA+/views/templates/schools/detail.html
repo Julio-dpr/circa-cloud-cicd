@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}{{ school.name }} | Ficha Institucional CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('school.list_schools') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <span>&larr;</span> Volver al Directorio de Alto Selva Alegre
+        </a>
+    </div>
+
+    <div style="background: var(--circa-white); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid var(--circa-gray-200);">
+        <!-- Banner del Colegio -->
+        <div style="background: linear-gradient(135deg, {{ school.color_accent }} 0%, #063919 100%); padding: 35px 35px; color: var(--circa-white); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 25px;">
+            <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
+                {% if school.code == 'SMP-ASA' %}
+                <div style="background: #ffffff; padding: 8px; border-radius: var(--radius-md); box-shadow: 0 4px 18px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; flex-shrink: 0; border: 2px solid var(--circa-yellow);">
+                    <img src="{{ url_for('static', filename='img/escudo_san_martin.png') }}" alt="Escudo Oficial I.E. San Martín de Porres CIRCA" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                </div>
+                {% elif school.code == 'SRL-ASA' %}
+                <div style="background: #ffffff; padding: 8px; border-radius: var(--radius-md); box-shadow: 0 4px 18px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; flex-shrink: 0; border: 2px solid var(--circa-yellow);">
+                    <img src="{{ url_for('static', filename='img/escudo_santa_rosa.png') }}" alt="Insignia Oficial I.E. Santa Rosa de Lima CIRCA" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                </div>
+                {% elif school.code == 'SJO-ASA' %}
+                <div style="background: #ffffff; padding: 8px; border-radius: var(--radius-md); box-shadow: 0 4px 18px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; flex-shrink: 0; border: 2px solid var(--circa-yellow);">
+                    <img src="{{ url_for('static', filename='img/escudo_san_jose.png') }}" alt="Insignia Oficial I.E. San José Obrero CIRCA" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 50%;">
+                </div>
+                {% elif school.code == 'NSG-ASA' %}
+                <div style="background: #ffffff; padding: 8px; border-radius: var(--radius-md); box-shadow: 0 4px 18px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; flex-shrink: 0; border: 2px solid var(--circa-yellow);">
+                    <img src="{{ url_for('static', filename='img/escudo_guadalupe.png') }}" alt="Insignia Oficial I.E. Nuestra Señora de Guadalupe CIRCA" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                </div>
+                {% endif %}
+                <div style="max-width: 680px;">
+                    <div style="margin-bottom: 6px;">
+                        <span class="school-badge-code" style="font-size: 0.85rem; padding: 5px 12px;">{{ school.code }}</span>
+                    </div>
+                    <h1 style="font-size: 2.1rem; font-weight: 800; margin: 4px 0 6px; letter-spacing: -0.01em;">{{ school.name }}</h1>
+                    <div style="font-style: italic; color: var(--circa-yellow); font-size: 1.05rem;">
+                        “{{ school.motto }}”
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px); padding: 18px 25px; border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.3); text-align: center; min-width: 170px;">
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--circa-yellow); line-height: 1;">{{ school.available_vacancies }}</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin-top: 5px; letter-spacing: 0.03em;">Vacantes 2026 Disponibles</div>
+            </div>
+        </div>
+
+        <div style="padding: 40px; display: grid; grid-template-columns: 2fr 1fr; gap: 40px;">
+            <div>
+                {% if school.code == 'SMP-ASA' %}
+                <!-- Recorrido Virtual en Video por Dentro del Colegio -->
+                <div id="video-recorrido" style="margin-bottom: 35px; background: var(--circa-white); border: 1px solid var(--circa-gray-200); border-radius: var(--radius-md); padding: 24px; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border-top: 4px solid var(--circa-yellow);">
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="font-size: 1.3rem; color: var(--circa-green-dark); font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em;">
+                            Recorrido Virtual: Conoce el Colegio por Dentro
+                        </h3>
+                        <p style="margin: 0; color: var(--circa-gray-600); font-size: 0.92rem;">
+                            Conoce las instalaciones, aulas, patios, infraestructura y la vida escolar de la <strong>I.E. San Martín de Porres CIRCA</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Reproductor de Video -->
+                    <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,0.2);">
+                        <video controls preload="metadata" style="width: 100%; max-height: 480px; display: block; margin: 0 auto; background: #000;">
+                            <source src="{{ url_for('static', filename='videos/san_martin_recorrido.mp4') }}" type="video/mp4">
+                            Tu navegador no soporta el formato de video HTML5. Puedes descargar el video para reproducirlo.
+                        </video>
+                    </div>
+
+                    <div style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; color: var(--circa-gray-600); border-top: 1px dashed var(--circa-gray-200); padding-top: 12px;">
+                        <div>
+                            📍 <em>Sede Principal:</em> {{ school.address }} (Alto Selva Alegre)
+                        </div>
+                        <div style="font-weight: 600; color: var(--circa-green);">
+                            ✓ Video formativo del plantel CIRCA
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Reseña e Historia Institucional -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="font-size: 1.25rem; color: var(--circa-green-dark); font-weight: 700; margin-bottom: 15px; border-bottom: 2px solid var(--circa-yellow); display: inline-block; padding-bottom: 4px; letter-spacing: -0.01em;">
+                        Reseña Histórica y Fundación
+                    </h3>
+
+                    <div style="color: var(--circa-gray-800); font-size: 1rem; line-height: 1.8; display: flex; flex-direction: column; gap: 16px;">
+                        {% for paragraph in school.description.split('\n\n') %}
+                            <p style="margin: 0; text-align: justify; line-height: 1.8;">{{ paragraph }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Bloque de Méritos y Reconocimientos -->
+                {% if school.achievements %}
+                <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #fde68a; border-left: 4px solid var(--circa-yellow); padding: 20px 24px; border-radius: var(--radius-md); margin-bottom: 35px; display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="font-size: 1.8rem; line-height: 1;">🏆</div>
+                    <div>
+                        <h4 style="color: #92400e; font-weight: 700; font-size: 1.05rem; margin-bottom: 4px;">
+                            Méritos y Excelencia Formativa
+                        </h4>
+                        <p style="color: #78350f; font-size: 0.95rem; margin: 0; line-height: 1.6;">
+                            {{ school.achievements }}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h3 style="font-size: 1.2rem; color: var(--circa-green-dark); font-weight: 700; margin-bottom: 15px; letter-spacing: -0.01em;">
+                    Información Académica y Servicios
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+                    <div style="background: var(--circa-white); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--circa-gray-200); border-left: 2px solid var(--circa-green);">
+                        <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600; text-transform: uppercase;">Niveles Educativos</div>
+                        <div style="font-weight: 700; color: var(--circa-green-dark); font-size: 1rem; margin-top: 4px;">{{ school.levels }}</div>
+                    </div>
+
+                    <div style="background: var(--circa-white); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--circa-gray-200); border-left: 2px solid var(--circa-yellow);">
+                        <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600; text-transform: uppercase;">Turnos de Funcionamiento</div>
+                        <div style="font-weight: 700; color: var(--circa-green-dark); font-size: 1rem; margin-top: 4px;">{{ school.shifts }}</div>
+                    </div>
+
+                    <div style="background: var(--circa-white); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--circa-gray-200); border-left: 2px solid var(--circa-red);">
+                        <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600; text-transform: uppercase;">Modalidad</div>
+                        <div style="font-weight: 700; color: var(--circa-green-dark); font-size: 1rem; margin-top: 4px;">Pública por Convenio CIRCA (Gratuita)</div>
+                    </div>
+
+                    <div style="background: var(--circa-white); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--circa-gray-200); border-left: 2px solid #0284c7;">
+                        <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 600; text-transform: uppercase;">Supervisión Educativa</div>
+                        <div style="font-weight: 700; color: var(--circa-green-dark); font-size: 1rem; margin-top: 4px;">UGEL Arequipa Sur / MINEDU</div>
+                    </div>
+                </div>
+
+                <div style="background: var(--circa-sillar); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--circa-gray-200); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h4 style="color: var(--circa-green-dark); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em;">¿Deseas postular a este colegio?</h4>
+                        <div style="font-size: 0.88rem; color: var(--circa-gray-600);">Completa el formulario online y asegura una vacante para el año lectivo 2026.</div>
+                    </div>
+                    <a href="{{ url_for('admission.apply', colegio=school.id) }}" class="btn btn-yellow btn-sm">
+                        ✍️ Postular a {{ school.code }}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Columna Lateral de Contacto y Autoridades -->
+            <div>
+                {% if school.code == 'SMP-ASA' %}
+                <!-- Tarjeta del Escudo Oficial de San Martín de Porres -->
+                <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 25px 20px; border: 1px solid var(--circa-gray-200); text-align: center; margin-bottom: 25px; box-shadow: var(--shadow-sm);">
+                    <div style="max-width: 200px; margin: 0 auto 15px;">
+                        <img src="{{ url_for('static', filename='img/escudo_san_martin.png') }}" alt="Escudo Oficial I.E. San Martín de Porres CIRCA" style="width: 100%; height: auto; display: block;">
+                    </div>
+                    <h4 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.05rem; margin-bottom: 4px;">
+                        Escudo Institucional
+                    </h4>
+                    <div style="color: #881337; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        "Trabajo, Honor y Lealtad"
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--circa-gray-600); margin-top: 6px;">
+                        I.E. San Martín de Porres - CIRCA
+                    </div>
+                </div>
+                {% elif school.code == 'SRL-ASA' %}
+                <!-- Tarjeta de la Insignia Oficial de Santa Rosa de Lima -->
+                <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 25px 20px; border: 1px solid var(--circa-gray-200); text-align: center; margin-bottom: 25px; box-shadow: var(--shadow-sm);">
+                    <div style="max-width: 190px; margin: 0 auto 15px;">
+                        <img src="{{ url_for('static', filename='img/escudo_santa_rosa.png') }}" alt="Insignia Oficial I.E. Santa Rosa de Lima CIRCA" style="width: 100%; height: auto; display: block; border-radius: 8px;">
+                    </div>
+                    <h4 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.05rem; margin-bottom: 4px;">
+                        Insignia Institucional
+                    </h4>
+                    <div style="color: var(--circa-green); font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        "Pureza de Corazón y Firmeza en el Saber"
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--circa-gray-600); margin-top: 6px;">
+                        I.E. Santa Rosa de Lima - CIRCA
+                    </div>
+                </div>
+                {% elif school.code == 'SJO-ASA' %}
+                <!-- Tarjeta de la Insignia Oficial de San José Obrero -->
+                <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 25px 20px; border: 1px solid var(--circa-gray-200); text-align: center; margin-bottom: 25px; box-shadow: var(--shadow-sm);">
+                    <div style="max-width: 185px; margin: 0 auto 15px;">
+                        <img src="{{ url_for('static', filename='img/escudo_san_jose.png') }}" alt="Insignia Oficial I.E. San José Obrero CIRCA" style="width: 100%; height: auto; display: block; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,0.12);">
+                    </div>
+                    <h4 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.05rem; margin-bottom: 4px;">
+                        Insignia Institucional
+                    </h4>
+                    <div style="color: #b45309; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        "María, Madre y Maestra"
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--circa-gray-600); margin-top: 6px;">
+                        I.E. San José Obrero - CIRCA (Desde 1965)
+                    </div>
+                </div>
+                {% elif school.code == 'NSG-ASA' %}
+                <!-- Tarjeta de la Insignia Oficial de Nuestra Señora de Guadalupe -->
+                <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 25px 20px; border: 1px solid var(--circa-gray-200); text-align: center; margin-bottom: 25px; box-shadow: var(--shadow-sm);">
+                    <div style="max-width: 175px; margin: 0 auto 15px;">
+                        <img src="{{ url_for('static', filename='img/escudo_guadalupe.png') }}" alt="Insignia Oficial I.E. Nuestra Señora de Guadalupe CIRCA" style="width: 100%; height: auto; display: block;">
+                    </div>
+                    <h4 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.05rem; margin-bottom: 4px;">
+                        Insignia Institucional
+                    </h4>
+                    <div style="color: #c8102e; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        "Fe, Ciencia y Acción"
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--circa-gray-600); margin-top: 6px;">
+                        I.E. Nuestra Señora de Guadalupe - CIRCA
+                    </div>
+                </div>
+                {% endif %}
+
+                <div style="background: var(--circa-sillar); border-radius: var(--radius-md); padding: 25px; border: 1px solid var(--circa-gray-200);">
+                    <h4 style="color: var(--circa-green-dark); font-weight: 800; margin-bottom: 18px; border-bottom: 2px solid var(--circa-green); padding-bottom: 8px;">
+                        Datos Institucionales
+                    </h4>
+
+                    <div style="display: flex; flex-direction: column; gap: 16px; font-size: 0.92rem;">
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Dirección Oficial:</span>
+                            <div style="font-weight: 700; color: var(--circa-green-dark);">📍 {{ school.address }}</div>
+                            <div style="color: var(--circa-gray-600); font-size: 0.82rem;">Distrito de Alto Selva Alegre, Arequipa</div>
+                        </div>
+
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Teléfono Institucional:</span>
+                            <div style="font-weight: 700;">📞 {{ school.phone }}</div>
+                        </div>
+
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Correo Electrónico:</span>
+                            <div style="font-weight: 700;">✉️ <a href="mailto:{{ school.email }}" style="color: var(--circa-green); text-decoration: underline;">{{ school.email }}</a></div>
+                        </div>
+
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Director(a) a Cargo:</span>
+                            <div style="font-weight: 700;">👤 {{ school.director_name }}</div>
+                        </div>
+
+                        {% if school.spiritual_advisor %}
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Asesor Espiritual:</span>
+                            <div style="font-weight: 700; color: var(--circa-green-dark);">✝️ {{ school.spiritual_advisor }}</div>
+                        </div>
+                        {% endif %}
+
+                        {% if school.association %}
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Asociación Gestora:</span>
+                            <div style="font-weight: 700; color: var(--circa-green-dark); font-size: 0.88rem;">🏛️ {{ school.association }}</div>
+                        </div>
+                        {% endif %}
+
+                        {% if school.anniversary %}
+                        <div>
+                            <span style="color: var(--circa-gray-600); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: block;">Día Central de Aniversario:</span>
+                            <div style="font-weight: 700; color: var(--circa-red);">🎂 {{ school.anniversary }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--circa-gray-300);">
+                        <a href="{{ url_for('uniform.catalog') }}" class="btn btn-outline-white btn-block" style="border: 2px solid var(--circa-green); color: var(--circa-green); font-size: 0.9rem; text-align: center; display: block; text-decoration: none; padding: 10px; border-radius: var(--radius-sm); font-weight: 700;">
+                            👕 Ver Uniforme de este Plantel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

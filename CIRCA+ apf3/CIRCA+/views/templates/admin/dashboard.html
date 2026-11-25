@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Administración General | CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado Admin -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <span class="section-tag" style="background: #1e293b; color: #f8fafc;">Administración Central CIRCA</span>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Panel de Control del Sistema
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Administrador: <strong>{{ current_user.full_name }}</strong> • Supervisión de roles, recargas Yape, auditoría y monedas
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-white" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700;">
+                👥 Gestión de Usuarios
+            </a>
+            <a href="{{ url_for('admin.recharges_queue') }}" class="btn btn-yellow" style="font-weight: 800;">
+                🟣 Recargas Yape {% if stats.pending_recharges > 0 %}<span style="background: var(--circa-red); color: white; padding: 2px 7px; border-radius: 10px; font-size: 0.75rem; margin-left: 4px;">{{ stats.pending_recharges }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-outline-white" style="border: 1px solid var(--circa-gray-300); font-size: 0.88rem;">
+                📜 Auditoría
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Métricas del Sistema -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <!-- Total Alumnos -->
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-green);">
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--circa-green);">{{ stats.total_students or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 4px;">Alumnos Registrados</div>
+            <div style="font-size: 0.7rem; color: var(--circa-gray-500); margin-top: 2px;">Con credencial QR activa</div>
+        </div>
+
+        <!-- Total Docentes -->
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-yellow);">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #854d0e;">{{ stats.total_teachers or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 4px;">Docentes Habilitados</div>
+            <div style="font-size: 0.7rem; color: var(--circa-gray-500); margin-top: 2px;">Con lector QR de aula</div>
+        </div>
+
+        <!-- Total Padres -->
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid #0284c7);">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #0284c7;">{{ stats.total_parents or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 4px;">Padres de Familia</div>
+            <div style="font-size: 0.7rem; color: var(--circa-gray-500); margin-top: 2px;">Cuentas activas en portal</div>
+        </div>
+
+        <!-- CIRCA Coins en Circulación -->
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid #f59e0b);">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #b45309;">{{ stats.total_coins_in_circulation or 0 }} 🪙</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 4px;">CIRCA Coins Otorgadas</div>
+            <div style="font-size: 0.7rem; color: #b45309; margin-top: 2px;">Puntualidad y talleres</div>
+        </div>
+
+        <!-- Dinero Soles en Circulación -->
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid #7c3aed;">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #6b21a8;">S/. {{ "%.2f"|format(stats.total_money_in_circulation or 0.0) }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 4px;">Saldo Soles Billeteras</div>
+            <div style="font-size: 0.7rem; color: #7c3aed; margin-top: 2px;">Abonos verificados Yape</div>
+        </div>
+    </div>
+
+    <!-- Accesos Rápidos de Configuración y Módulos -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 30px;">
+        <a href="{{ url_for('admin.users_list') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">👥</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: var(--circa-green-dark);">Usuarios y Roles</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Docentes, padres y directores</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('admin.recharges_queue') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">🟣</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: #6b21a8;">Recargas Yape</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Aprobar o rechazar pagos</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('admin.yape_configuration') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">📱</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: var(--circa-gray-800);">Ajustes de Yape</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Número y titular autorizado</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('admin.students_list') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">🏷️</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: var(--circa-green);">Tokens QR Alumnos</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Revocar y regenerar credenciales</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('admin.coin_rules') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">⚙️</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: #b45309;">Reglas CIRCA Coins</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Horario de corte y cantidades</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('admin.audit_logs') }}" style="background: var(--circa-white); padding: 18px; border-radius: 8px; border: 1px solid var(--circa-gray-200); text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; transition: transform 0.2s;">
+            <div style="font-size: 1.8rem;">📜</div>
+            <div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: var(--circa-gray-700);">Bitácora de Auditoría</div>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-500);">Trazabilidad de operaciones</div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Sección de Dos Columnas: Solicitudes Pendientes y Últimos Registros de Auditoría -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: flex-start;">
+        
+        <!-- Solicitudes de Recarga Pendientes -->
+        <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    🟣 Solicitudes de Recarga Yape Pendientes
+                </h3>
+                <a href="{{ url_for('admin.recharges_queue') }}" style="font-size: 0.8rem; color: var(--circa-green); font-weight: 700;">
+                    Ver todas &rarr;
+                </a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for r in pending_recharges %}
+                <div style="padding: 14px; background: #faf5ff; border: 1px solid #f0abfc; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 800; color: #581c87; font-size: 0.95rem;">
+                            S/. {{ "%.2f"|format(r.amount) }} — {{ r.student_name }}
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--circa-gray-600); margin-top: 2px;">
+                            Ref: <strong>{{ r.reference_code }}</strong> • Apoderado: {{ r.parent_name }}
+                        </div>
+                    </div>
+                    <form action="{{ url_for('admin.approve_recharge', recharge_id=r.id) }}" method="POST">
+                        <button type="submit" class="btn btn-sm btn-green" style="font-weight: 700; font-size: 0.8rem;">
+                            ✓ Aprobar Abono
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--circa-gray-500); padding: 25px;">
+                    ✅ No hay solicitudes pendientes de verificación en este momento.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Registro Reciente de Auditoría -->
+        <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    📜 Auditoría del Sistema
+                </h3>
+                <a href="{{ url_for('admin.audit_logs') }}" style="font-size: 0.8rem; color: var(--circa-green); font-weight: 700;">
+                    Ver histórico &rarr;
+                </a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">
+                {% for l in recent_audit %}
+                <div style="padding: 8px 12px; background: #f8fafc; border-left: 3px solid var(--circa-green); border-radius: 0 4px 4px 0;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <strong style="color: var(--circa-gray-900);">{{ l.action }}</strong>
+                        <span style="font-size: 0.72rem; color: var(--circa-gray-500);">{{ l.created_at }}</span>
+                    </div>
+                    <div style="color: var(--circa-gray-600); margin-top: 2px;">
+                        {{ l.user_name }} ({{ l.user_role }}): {{ l.details }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta de Estado de Postulación | CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper">
+    <div class="section-header">
+        <span class="section-tag">Rastreo de Expediente</span>
+        <h1 class="section-title">Consulta el Estado de tu <span>Postulación</span></h1>
+        <p class="section-subtitle">
+            Ingresa el <strong>DNI del estudiante</strong>, el <strong>DNI del apoderado</strong> o el <strong>Código de Postulación</strong> (ej. <em>CIRCA-2026-ASA-0001</em>) para conocer la evaluación de tu vacante.
+        </p>
+    </div>
+
+    <!-- Barra de Búsqueda Centrada -->
+    <div style="max-width: 650px; margin: 0 auto 40px; background: var(--circa-white); padding: 28px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.03); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-yellow);">
+        <form action="{{ url_for('admission.track') }}" method="GET" style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Ej: 72839102 o CIRCA-2026-ASA-0001" class="form-control" style="flex: 1; font-size: 1.05rem;" required>
+            <button type="submit" class="btn btn-yellow" style="padding: 12px 24px;">
+                🔍 Buscar Expediente
+            </button>
+        </form>
+    </div>
+
+    <!-- Resultados -->
+    {% if has_searched %}
+        <div style="max-width: 850px; margin: 0 auto;">
+            {% if results %}
+                <h3 style="font-size: 1.2rem; color: var(--circa-green-dark); font-weight: 700; margin-bottom: 20px; letter-spacing: -0.01em;">
+                    Se encontraron {{ results|length }} expediente(s) para "{{ query }}":
+                </h3>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    {% for item in results %}
+                    <div style="background: var(--circa-white); border-radius: var(--radius-md); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-left: 3px solid {% if item.status == 'Aprobada' %}var(--circa-green){% elif item.status == 'Observada' %}var(--circa-red){% else %}var(--circa-yellow){% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <span class="school-badge-code" style="font-size: 0.8rem;">{{ item.application_code }}</span>
+                                <h3 style="font-size: 1.3rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 6px;">
+                                    {{ item.student_last_name }}, {{ item.student_first_name }}
+                                </h3>
+                                <div style="font-size: 0.85rem; color: var(--circa-gray-600);">
+                                    DNI Alumno: <strong>{{ item.student_dni }}</strong> • Apoderado: {{ item.parent_name }} ({{ item.parent_phone }})
+                                </div>
+                            </div>
+
+                            <div style="text-align: right;">
+                                <div style="font-size: 0.75rem; color: var(--circa-gray-600); font-weight: 700; text-transform: uppercase;">Estado de Postulación</div>
+                                <span class="status-pill {{ item.status | replace(' ', '-') }}" style="display: inline-block; margin-top: 4px;">
+                                    {{ item.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Colegio y Grado -->
+                        <div style="background: var(--circa-sillar); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <strong>Colegio CIRCA:</strong> {{ item.school_name }}
+                            </div>
+                            <div>
+                                <strong>Grado:</strong> <span style="color: var(--circa-red); font-weight: 700;">{{ item.grade }} ({{ item.level }})</span>
+                            </div>
+                        </div>
+
+                        <!-- Línea de Tiempo de Estado -->
+                        <div style="margin: 20px 0; padding: 15px 0; border-top: 1px dashed var(--circa-gray-200); border-bottom: 1px dashed var(--circa-gray-200);">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; text-align: center;">
+                                <div style="flex: 1; color: var(--circa-green);">
+                                    ✓ 1. Postulación Enviada
+                                </div>
+                                <div style="flex: 1; color: {% if item.status in ['Aprobada', 'Observada', 'Matriculado'] %}var(--circa-green){% else %}var(--circa-yellow){% endif %};">
+                                    {% if item.status == 'En Revisión' %}⏳ 2. En Evaluación{% else %}✓ 2. Evaluada{% endif %}
+                                </div>
+                                <div style="flex: 1; color: {% if item.status == 'Aprobada' or item.status == 'Matriculado' %}var(--circa-green){% elif item.status == 'Observada' %}var(--circa-red){% else %}var(--circa-gray-600){% endif %};">
+                                    {% if item.status == 'Aprobada' %}🎉 3. Vacante Aprobada{% elif item.status == 'Observada' %}⚠️ 3. Con Observación{% elif item.status == 'Matriculado' %}🎓 3. Matriculado{% else %}⚪ 3. Dictamen{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if item.review_notes %}
+                        <div style="background: var(--circa-yellow-soft); border-left: 4px solid var(--circa-yellow); padding: 12px 16px; border-radius: 4px; margin-bottom: 16px; font-size: 0.88rem; color: #855c00;">
+                            <strong>Mensaje de la Dirección:</strong> {{ item.review_notes }}
+                        </div>
+                        {% endif %}
+
+                        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                            <a href="{{ url_for('admission.ticket', code=item.application_code) }}" class="btn btn-yellow btn-sm">
+                                🖨️ Ver Ficha Oficial Imprimible
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; background: var(--circa-white); padding: 40px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🔍</div>
+                    <h3 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.3rem;">No se encontraron postulaciones</h3>
+                    <p style="color: var(--circa-gray-600); max-width: 500px; margin: 8px auto 20px;">
+                        No existe ninguna postulación registrada con el término "{{ query }}". Verifica que el DNI o código esté correctamente escrito.
+                    </p>
+                    <a href="{{ url_for('admission.apply') }}" class="btn btn-yellow">
+                        Registrar Nueva Postulación
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <!-- Datos de prueba para el usuario -->
+        <div style="max-width: 650px; margin: 0 auto; background: var(--circa-green-soft); border: 1.5px solid var(--circa-green); border-radius: var(--radius-md); padding: 20px; font-size: 0.9rem;">
+            <h4 style="color: var(--circa-green-dark); font-weight: 800; margin-bottom: 6px;">💡 Códigos de Prueba Precargados:</h4>
+            <ul style="padding-left: 20px; color: var(--circa-gray-800); display: flex; flex-direction: column; gap: 4px;">
+                <li>Código <code>CIRCA-2026-ASA-0001</code> o DNI <code>72839102</code> (Estado: <strong>Aprobada</strong> - I.E. San Martín de Porres)</li>
+                <li>Código <code>CIRCA-2026-ASA-0002</code> o DNI <code>71928341</code> (Estado: <strong>En Revisión</strong> - I.E. Nuestra Señora de Guadalupe)</li>
+                <li>Código <code>CIRCA-2026-ASA-0003</code> o DNI <code>75849301</code> (Estado: <strong>Observada</strong> - I.E. San José Obrero)</li>
+            </ul>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Cuenta de Padre de Familia | CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px; padding-bottom: 50px;">
+    <div class="login-card" style="max-width: 520px;">
+        <img src="{{ url_for('static', filename='img/logo_circa.png') }}" alt="CIRCA Logo" class="login-logo">
+        <h2 style="font-size: 1.6rem; color: var(--circa-green-dark); font-weight: 800;">Registro de Padre de Familia</h2>
+        <p style="font-size: 0.85rem; color: var(--circa-gray-600); margin-bottom: 25px;">
+            Crea tu cuenta oficial en CIRCA+ para vincular a tus hijos, consultar sus asistencias, su código QR personal, su saldo de CIRCA Coins y recargar su billetera escolar por Yape.
+        </p>
+
+        <form action="{{ url_for('auth.register_parent') }}" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Nombres y Apellidos Completos <span class="req">*</span></label>
+                <input type="text" name="full_name" class="form-control" placeholder="Ej: Gladys Esperanza Mamani Condori" value="{{ form_data.full_name if form_data else '' }}" required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">DNI del Apoderado <span class="req">*</span></label>
+                    <input type="text" name="dni" maxlength="8" class="form-control" placeholder="8 dígitos" value="{{ form_data.dni if form_data else '' }}" required>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Teléfono / Celular <span class="req">*</span></label>
+                    <input type="tel" name="phone" class="form-control" placeholder="9 dígitos" value="{{ form_data.phone if form_data else '' }}" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Correo Electrónico</label>
+                <input type="email" name="email" class="form-control" placeholder="ejemplo@gmail.com" value="{{ form_data.email if form_data else '' }}">
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Nombre de Usuario para el Acceso <span class="req">*</span></label>
+                <input type="text" name="username" class="form-control" placeholder="Ej: gladys.mamani" value="{{ form_data.username if form_data else '' }}" required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Contraseña <span class="req">*</span></label>
+                    <input type="password" name="password" class="form-control" placeholder="Mínimo 6 caracteres" required>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Confirmar Contraseña <span class="req">*</span></label>
+                    <input type="password" name="password_confirm" class="form-control" placeholder="Repita la contraseña" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block" style="padding: 12px; font-weight: 700; font-size: 1rem; margin-top: 10px;">
+                ✅ Completar Registro de Padre
+            </button>
+        </form>
+
+        <div style="margin-top: 20px; font-size: 0.85rem; color: var(--circa-gray-600);">
+            ¿Ya tienes una cuenta creada? 
+            <a href="{{ url_for('auth.login') }}" style="color: var(--circa-green); font-weight: 700; text-decoration: underline;">
+                Iniciar Sesión
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Bandeja de Recargas Yape | Administración CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel Admin
+            </a>
+            <h1 style="font-size: 2rem; color: #581c87; font-weight: 800; margin-top: 4px;">
+                🟣 Bandeja de Recargas por Yape
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Verifica la recepción real del abono en la cuenta Yape oficial antes de aprobar el saldo del alumno.
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('admin.yape_configuration') }}" class="btn btn-outline-white" style="border: 1.5px solid #a855f7; color: #6b21a8; font-weight: 700;">
+                📱 Ajustes de Cuenta Yape
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros de Estado -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.recharges_queue', estado='Pendiente') }}" class="btn btn-sm {% if selected_status == 'Pendiente' %}btn-yellow{% else %}btn-outline-white{% endif %}" style="font-weight: 800;">
+            ⏳ Pendientes de Verificación
+        </a>
+        <a href="{{ url_for('admin.recharges_queue', estado='Aprobada') }}" class="btn btn-sm {% if selected_status == 'Aprobada' %}btn-green{% else %}btn-outline-white{% endif %}" style="font-weight: 800;">
+            ✅ Aprobadas
+        </a>
+        <a href="{{ url_for('admin.recharges_queue', estado='Rechazada') }}" class="btn btn-sm {% if selected_status == 'Rechazada' %}btn-outline-white{% endif %}" style="font-weight: 800; border: 1px solid var(--circa-red); color: var(--circa-red);">
+            ❌ Rechazadas
+        </a>
+        <a href="{{ url_for('admin.recharges_queue', estado='Todas') }}" class="btn btn-sm btn-outline-white" style="font-weight: 700;">
+            📋 Ver Todas
+        </a>
+    </div>
+
+    <!-- Tabla de Solicitudes -->
+    <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+        <div class="table-responsive">
+            <table class="table-circa">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Alumno Beneficiario</th>
+                        <th>Apoderado</th>
+                        <th>Monto Soles</th>
+                        <th>Código Ref. Yape</th>
+                        <th>Comprobante</th>
+                        <th>Estado</th>
+                        <th>Acción de Verificación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recharges %}
+                    <tr>
+                        <td>
+                            <span style="font-size: 0.85rem; color: var(--circa-gray-700);">{{ r.created_at }}</span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--circa-green-dark); font-size: 0.95rem;">{{ r.student_name }}</strong><br>
+                            <span style="font-size: 0.75rem; color: var(--circa-gray-500);">DNI: {{ r.student_dni }} • {{ r.grade }} "{{ r.section }}"</span><br>
+                            <span style="font-size: 0.72rem; color: var(--circa-green);">{{ r.school_name }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ r.parent_name }}</strong><br>
+                            <span style="font-size: 0.75rem; color: var(--circa-gray-500);">Cel: {{ r.parent_phone }}</span>
+                        </td>
+                        <td>
+                            <span style="font-size: 1.15rem; font-weight: 800; color: #581c87;">
+                                S/. {{ "%.2f"|format(r.amount) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-family: monospace; font-size: 0.95rem; font-weight: 800; background: #faf5ff; padding: 4px 8px; border-radius: 6px; border: 1px solid #e9d5ff; color: #6b21a8;">
+                                {{ r.reference_code }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.voucher_path %}
+                                <a href="{{ url_for('static', filename=r.voucher_path) }}" target="_blank" class="btn btn-outline-white btn-sm" style="font-size: 0.75rem; padding: 3px 8px;">
+                                    📎 Ver Foto
+                                </a>
+                            {% else %}
+                                <span style="font-size: 0.75rem; color: var(--circa-gray-400);">Sin adjunto</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-pill {% if r.status == 'Aprobada' %}Aprobada{% elif r.status == 'Rechazada' %}Observada{% else %}En-Revisión{% endif %}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.status == 'Pendiente' %}
+                            <div style="display: flex; gap: 6px;">
+                                <!-- Botón Aprobar -->
+                                <form action="{{ url_for('admin.approve_recharge', recharge_id=r.id) }}" method="POST" onsubmit="return confirm('¿Confirma que el dinero de S/. {{ r.amount }} ha sido recibido en el Yape autorizado?');">
+                                    <button type="submit" class="btn btn-green btn-sm" style="font-size: 0.78rem; font-weight: 800; padding: 5px 10px;">
+                                        ✓ Aprobar
+                                    </button>
+                                </form>
+
+                                <!-- Botón Rechazar -->
+                                <button onclick="rejectRechargePrompt({{ r.id }});" class="btn btn-outline-white btn-sm" style="border: 1px solid var(--circa-red); color: var(--circa-red); font-size: 0.78rem; padding: 5px 10px;">
+                                    ✗ Rechazar
+                                </button>
+                            </div>
+                            {% elif r.status == 'Aprobada' %}
+                                <span style="font-size: 0.75rem; color: var(--circa-green); font-weight: 700;">Acreditado</span>
+                            {% else %}
+                                <span style="font-size: 0.75rem; color: var(--circa-red);" title="{{ r.rejection_reason }}">Motivo: {{ r.rejection_reason or 'No verificado' }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: var(--circa-gray-500); padding: 30px;">
+                            No hay solicitudes registradas con este estado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<form id="form-reject-hidden" method="POST" style="display: none;">
+    <input type="hidden" name="reason" id="reject-reason-input">
+</form>
+
+<script>
+    function rejectRechargePrompt(rechargeId) {
+        const reason = prompt("Ingrese el motivo del rechazo del abono (ej: Código no coincide con extracto de Yape):", "No se localizó el abono en la app Yape institucional.");
+        if (reason) {
+            const form = document.getElementById("form-reject-hidden");
+            form.action = `/admin/recargas/${rechargeId}/rechazar`;
+            document.getElementById("reject-reason-input").value = reason;
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}
+

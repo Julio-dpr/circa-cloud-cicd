@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Conócenos Más CIRCA | Obra del Padre Carlos Pozzo S.J.{% endblock %}
+
+{% block content %}
+<div class="section-wrapper">
+    <div class="section-header">
+        <span class="section-tag">Nuestra Identidad y Misión</span>
+        <h1 class="section-title">Conócenos más: <span>C.I.R.C.A.</span> Arequipa</h1>
+        <p class="section-subtitle">
+            Círculos Sociales Católicos de Arequipa: Más de seis décadas formando con fe, esperanza y caridad en los distritos populares de la Ciudad Blanca.
+        </p>
+
+        <!-- Navegación Rápida de Identidad -->
+        <div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+            <a href="#historia" class="btn btn-outline-white btn-sm" style="border: 1px solid var(--circa-gray-300); color: var(--circa-gray-800); background: var(--circa-white);">
+                📖 Padre Carlos Pozzo
+            </a>
+            <a href="#simbologia" class="btn btn-outline-white btn-sm" style="border: 1px solid var(--circa-gray-300); color: var(--circa-gray-800); background: var(--circa-white);">
+                🛡️ Bandera y Escudo
+            </a>
+            <a href="#himno-circa" class="btn btn-yellow btn-sm" style="font-weight: 700;">
+                🎵 Himno Oficial de CIRCA
+            </a>
+            <a href="#colegios-asa" class="btn btn-outline-white btn-sm" style="border: 1px solid var(--circa-gray-300); color: var(--circa-green-dark); background: var(--circa-green-soft);">
+                🏫 4 Colegios en ASA
+            </a>
+        </div>
+    </div>
+
+    <!-- Bloque Histórico Principal: Biografía Oficial del Padre Carlos Pozzo -->
+    <div id="historia" class="pozzo-feature" style="margin-bottom: 50px; background: var(--circa-white); border-radius: var(--radius-lg); border: 1px solid var(--circa-gray-200); box-shadow: 0 4px 20px rgba(0,0,0,0.04); padding: 40px; align-items: flex-start;">
+        
+        <!-- Columna Visual con Foto Oficial -->
+        <div class="pozzo-visual" style="text-align: center;">
+            <div style="width: 240px; height: 310px; margin: 0 auto 15px; border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.12); border: 3px solid var(--circa-yellow); background: #f8fafc;">
+                <img src="{{ url_for('static', filename='img/padre_carlos_pozzo.png') }}" alt="Rvdo. Padre Carlos Spallarossa Pozzo, S.J." style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
+            </div>
+            <h3 style="color: var(--circa-green-dark); font-weight: 800; font-size: 1.25rem; margin-bottom: 4px; line-height: 1.2;">Padre Carlos Pozzo, S.J.</h3>
+            <div style="color: var(--circa-red); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em;">Fundador de CIRCA</div>
+            <div style="font-size: 0.82rem; color: var(--circa-gray-600); margin-top: 6px; line-height: 1.4;">
+                28 de Marzo de 1918 (Italia)<br>
+                25 de Mayo de 2008 (Perú)
+            </div>
+
+            <div style="margin-top: 20px; background: var(--circa-green-soft); border: 1px solid var(--circa-green); border-radius: var(--radius-sm); padding: 14px; text-align: left; font-size: 0.82rem; color: var(--circa-green-dark);">
+                <div style="font-weight: 700; margin-bottom: 4px;">🕊️ Descanso Eterno:</div>
+                Cripta de la Capilla Nuestra Señora de las Maravillas (Arequipa).
+            </div>
+        </div>
+
+        <!-- Columna de Biografía e Historia -->
+        <div class="pozzo-details" style="font-size: 0.98rem; line-height: 1.8; color: var(--circa-gray-800);">
+            <span class="section-tag" style="background: var(--circa-yellow-soft); color: #8a6400; border-color: var(--circa-yellow);">Biografía Oficial</span>
+            <h2 style="color: var(--circa-green-dark); font-size: 1.9rem; font-weight: 800; margin: 10px 0 16px; letter-spacing: -0.01em;">
+                Vida y Legado del Padre Carlos Spallarossa Pozzo, S.J.
+            </h2>
+
+            <div class="pozzo-quote" style="margin-bottom: 22px;">
+                “Educar al niño de hoy para que sea el hombre libre y cristiano del mañana.”
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 18px; text-align: justify;">
+                <p style="margin: 0;">
+                    El fundador de CIRCA (Círculos Católicos Sociales de Arequipa) nació el 28 de marzo de 1918 en un pueblecito a 10 kms de Génova (Italia), llamado Bogliasco, cerca del mar. Fueron sus padres Luis Ángel Spallarrosa Foppiano (albañil) y María Lía Pozzo. Sus hermanos: José, Armando, Luis, Albina (muerte a los 16 años), Vittorio (párroco del Callao, fallecido en 1999), Carlos y Luisa; otros 5 mueren de pequeños. Su familia, aunque pobre, era muy religiosa, lo que hizo que ingresase en primaria al Seminario. Estudió primaria y secundaria en su localidad natal.
+                </p>
+
+                <p style="margin: 0;">
+                    Emigra al Perú en Abril de 1936. Se desempeña como empleado de 1936 a 1946 en el Callao - Lima. En Perú estuvo trabajando con sus hermanos en varios negocios; estuvo un año trabajando con otro socio en una hacienda y el negocio no salió bien. En medio de un gran desconcierto, acudió a los PP. Jesuitas quienes poco a poco le fueron guiando en su vocación, llegando a ingresar en el Noviciado de San Estanislao de Kostka, Miraflores, el 21 de Abril de 1946.
+                </p>
+
+                <p style="margin: 0;">
+                    En Setiembre de 1950 fue destinado a estudiar a España, Filosofía en la Facultad jesuita de Chamartín de la Rosa, Madrid; de 1951 a 1953. Paso a estudiar Teología en Granada de en 1954 a 1956. Fue ordenado sacerdote en Madrid, el 13 de julio de 1956. La Tercera Probación y estudios de Ascética en Salamanca, en 1958. Los últimos votos religiosos los emitió el 15 de agosto de 1959.
+                </p>
+
+                <p style="margin: 0;">
+                    Regresa a Perú, siendo destinada como profesor del Colegio San José de Arequipa en 1959. Será esta ciudad su destino definitivo. Desde el primer año, 1959, interviene en la fundación del movimiento de laicos denominado "Acción Social", más adelante CIRCA (Círculos Sociales Católicos) comprometidos en la labor social de pueblos jóvenes de Arequipa. En 1960 funda las primeras Escuelas Parroquiales: una en Gráficos "San Martín de Porres" y otra en Alto Selva Alegre "Santa Rosa de Lima" que ahora son 35 Colegios de la Asociación Educativa Popular "María, Madre y Maestra" CIRCA-MAS, que congrega a 900 profesores y 15.000 alumnos en los niveles de inicial, primaria, secundaria y CEO. Como actividad complementaria CIRCA dispone de ocho albergues o "sumac wasi" que recogen a niños abandonados por orfandad o pobreza. Para atender a la salud cuenta con dos postas médicas en la avenida Kennedy 1750 en Paucarpata y en el Cono Norte.
+                </p>
+
+                <p style="margin: 0;">
+                    Ese primer grupo de laicos de Acción Social y otros nuevos grupos sigue trabajando hasta ahora en esa misma labor de carácter popular en los pueblos jóvenes o zonas marginales de Arequipa a través de comedores populares, departamentos de madres y círculos de obreros, y casi 5.000 casas construidas. Como contribución espiritual debe anotarse las 33 capillas construidas en pueblos jóvenes, los Grupos Infantiles y Juveniles. Cuenta, además, con una Casa de Retiros, "Hermano Clemente", en la Avenida Kennedy, donde miles de jóvenes y adultos participan en Ejercicios Espirituales y Retiros cada año. En el Centro de Arequipa, calle San Pedro, se ubica la sede de la Federación donde diariamente se mantienen numerosas actividades formativas. Como escribe el P. Armando Nieto, SJ, <em>"fue un trabajo constante, intenso y buscando siempre el bien de los sectores populares"</em>.
+                </p>
+
+                <p style="margin: 0;">
+                    Cuenta con una popular hoja semanal informativa, <strong>El Destape</strong>, que ya superó los 2.000 números con una tirada de 5000 a 1000 ejemplares. Su misión tal como señala el propio P. Pozzo es la de <em>"Destapar (desenmascarar) la mentira, la corrupción, la flojera... y ser altavoces de la justicia, de la verdad, la honradez, la caridad... desde una posición católica y peruanista"</em>.
+                </p>
+
+                <p style="margin: 0; background: var(--circa-yellow-soft); border-left: 3px solid var(--circa-yellow); padding: 12px 18px; border-radius: var(--radius-sm);">
+                    Por razones de salud, debió ir a Lima y estuvo en la Enfermería de los PP. Jesuitas en Miraflores, desde el 2004. Falleció en la paz del Señor el 25 de mayo del 2008. Después del funeral en la parroquia de Nuestra Señora de Fátima, sus restos fueron trasladados a Arequipa y reposan en la cripta de la capilla Nuestra Señora de las Maravillas.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simbología de los Colores y del Escudo Oficial -->
+    <div id="simbologia" style="background: var(--circa-white); border-radius: var(--radius-md); padding: 36px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-yellow); margin-bottom: 50px;">
+        <h3 style="font-size: 1.5rem; color: var(--circa-green-dark); font-weight: 700; text-align: center; margin-bottom: 25px; letter-spacing: -0.01em;">
+            Simbología de Nuestra Bandera y Escudo Institucional
+        </h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            <div style="background: var(--circa-yellow-soft); border: 1px solid var(--circa-gray-200); border-left: 3px solid var(--circa-yellow); padding: 20px; border-radius: var(--radius-sm);">
+                <h4 style="color: #946800; font-weight: 700; margin-bottom: 6px;">🟡 Franja Amarilla</h4>
+                <p style="font-size: 0.9rem; color: var(--circa-gray-800);">
+                    Representa la luz de Cristo, la comunión con la Santa Sede Católica y el sol resplandeciente de Arequipa.
+                </p>
+            </div>
+
+            <div style="background: var(--circa-gray-100); border: 1px solid var(--circa-gray-200); border-left: 3px solid #94a3b8; padding: 20px; border-radius: var(--radius-sm);">
+                <h4 style="color: var(--circa-gray-800); font-weight: 700; margin-bottom: 6px;">⚪ Franja Blanca</h4>
+                <p style="font-size: 0.9rem; color: var(--circa-gray-800);">
+                    Representa la pureza, la paz evangélica y la nobleza del sillar blanco con el que se construyeron los colegios.
+                </p>
+            </div>
+
+            <div style="background: var(--circa-green-soft); border: 1px solid var(--circa-gray-200); border-left: 3px solid var(--circa-green); padding: 20px; border-radius: var(--radius-sm);">
+                <h4 style="color: var(--circa-green-dark); font-weight: 700; margin-bottom: 6px;">🟢 Franja Verde y Cruz</h4>
+                <p style="font-size: 0.9rem; color: var(--circa-gray-800);">
+                    Representa la esperanza cristiana y la Cruz central como guía permanente de la labor docente y pastoral.
+                </p>
+            </div>
+
+            <div style="background: var(--circa-red-soft); border: 1px solid var(--circa-gray-200); border-left: 3px solid var(--circa-red); padding: 20px; border-radius: var(--radius-sm);">
+                <h4 style="color: var(--circa-red-dark); font-weight: 700; margin-bottom: 6px;">🔴 Orbe Rojo y Perú</h4>
+                <p style="font-size: 0.9rem; color: var(--circa-gray-800);">
+                    Simboliza el corazón misionero de la Iglesia en el mundo y el amor a nuestra patria el Perú.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APARTADO ESPECIAL: HIMNO DE CIRCA (UNIFICADO EN UN SOLO CONTENEDOR) -->
+    <section id="himno-circa" style="margin-bottom: 55px;">
+        <div style="max-width: 760px; margin: 0 auto; background: var(--circa-white); border-radius: var(--radius-md); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-green); box-shadow: 0 1px 4px rgba(0,0,0,0.03); overflow: hidden;">
+            
+            <!-- Encabezado del Himno -->
+            <div style="padding: 22px 30px; background: linear-gradient(135deg, var(--circa-green-dark) 0%, var(--circa-green) 100%); color: var(--circa-white); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="background: var(--circa-white); width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; padding: 3px; box-shadow: var(--shadow-sm);">
+                        <img src="{{ url_for('static', filename='img/logo_circa.png') }}" alt="CIRCA" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                    <div>
+                        <span style="background: var(--circa-yellow); color: var(--circa-green-dark); font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 3px;">
+                            Canto Institucional
+                        </span>
+                        <h2 style="font-size: 1.55rem; font-weight: 700; letter-spacing: -0.01em; margin: 0;">
+                            HIMNO DE CIRCA
+                        </h2>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="button" id="btn-play-himno" class="btn btn-yellow btn-sm" style="font-size: 0.85rem; font-weight: 700; padding: 8px 16px;">
+                        ▶️ Reproducir Himno
+                    </button>
+                </div>
+            </div>
+
+            <!-- Elemento de Audio Oculto Visualmente (controlado directamente por el botón "Reproducir Himno") -->
+            <audio id="himno-audio" preload="metadata" style="display: none;">
+                <source src="{{ url_for('static', filename='audio/himno_circa.mp3') }}" type="audio/mpeg">
+                Tu navegador no soporta el elemento de audio.
+            </audio>
+
+            <!-- Letra Completa Unificada en un solo espacio (Estrofas con separación poética, sin etiquetas Estrofa 1/2) -->
+            <div style="padding: 38px 40px; text-align: center; background: #ffffff; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;">
+                <div style="font-size: 1.05rem; line-height: 1.9; color: var(--circa-gray-800); font-weight: 500; user-select: none; -webkit-user-select: none;">
+                    
+                    <div style="margin-bottom: 28px;">
+                        Justicia, Caridad y Fe<br>
+                        es la meta de nuestro afán<br>
+                        que llene el ansia inmortal<br>
+                        de nuestro hermano en el trabajar<br>
+                        nuestra ley será el vivir en Cristiano.
+                    </div>
+
+                    <div style="width: 36px; height: 2px; background: var(--circa-green); margin: 0 auto 28px; opacity: 0.5;"></div>
+
+                    <div style="margin-bottom: 28px;">
+                        El quehacer social que transforme al Perú<br>
+                        igualdad y paz son las flores que brindamos<br>
+                        con la roja sangre de nuestro dolor<br>
+                        sucumbir en la lucha noble y esperar<br>
+                        primaveras de resurrección.
+                    </div>
+
+                    <div style="width: 36px; height: 2px; background: var(--circa-red); margin: 0 auto 28px; opacity: 0.5;"></div>
+
+                    <div style="margin-bottom: 28px;">
+                        Resurgir de pueblos hacia Dios<br>
+                        con el alma plena de vigor<br>
+                        de un mundo nuevo libre, de hermandad<br>
+                        de amor con la mirada hacia el frente<br>
+                        y con honor.
+                    </div>
+
+                    <div style="width: 36px; height: 2px; background: var(--circa-yellow); margin: 0 auto 28px; opacity: 0.7;"></div>
+
+                    <div style="margin-bottom: 8px;">
+                        Hasta morir, hasta triunfar<br>
+                        lucharemos en unión<br>
+                        con amor y con fe<br>
+                        con entrega total<br>
+                        al servicio de Cristo<br>
+                        Por la revolución social.
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Pie sutil institucional -->
+            <div style="padding: 14px 20px; background: var(--circa-sillar); border-top: 1px solid var(--circa-gray-200); text-align: center; font-size: 0.82rem; color: var(--circa-gray-600);">
+                🕊️ <em>Federación de Círculos Sociales Católicos de Arequipa (C.I.R.C.A.)</em>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Presencia en Alto Selva Alegre -->
+    <div id="colegios-asa" style="text-align: center; margin-bottom: 30px;">
+        <h3 style="font-size: 1.5rem; color: var(--circa-green-dark); font-weight: 700; letter-spacing: -0.01em;">
+            Los 4 Colegios CIRCA de Alto Selva Alegre en este Sistema
+        </h3>
+        <p style="color: var(--circa-gray-600); max-width: 700px; margin: 8px auto;">
+            En este piloto tecnológico CIRCA+, hemos integrado a los planteles de la zona para digitalizar el proceso de admisión y gestión académica:
+        </p>
+    </div>
+
+    <div class="schools-grid">
+        {% for school in schools %}
+        <div class="school-card">
+            <div class="school-card-banner" style="background: linear-gradient(135deg, {{ school.color_accent }} 0%, #073819 100%);">
+                <span class="school-badge-code">{{ school.code }}</span>
+                <span class="school-vacancies-chip">{{ school.available_vacancies }} vacantes</span>
+            </div>
+            <div class="school-card-body">
+                <h3 class="school-card-title">{{ school.name }}</h3>
+                <p style="font-size: 0.88rem; color: var(--circa-gray-600); margin-bottom: 15px;">{{ school.description.split('\n\n')[0] if '\n\n' in school.description else school.description }}</p>
+                <div style="margin-top: auto;">
+                    <a href="{{ url_for('admission.apply', colegio=school.id) }}" class="btn btn-yellow btn-sm btn-block">
+                        Postular a este Colegio
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const audio = document.getElementById('himno-audio');
+    const btnPlay = document.getElementById('btn-play-himno');
+
+    if (audio && btnPlay) {
+        btnPlay.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                btnPlay.innerHTML = '⏸️ Pausar Himno';
+            } else {
+                audio.pause();
+                btnPlay.innerHTML = '▶️ Reproducir Himno';
+            }
+        });
+
+        audio.addEventListener('play', () => {
+            btnPlay.innerHTML = '⏸️ Pausar Himno';
+        });
+
+        audio.addEventListener('pause', () => {
+            btnPlay.innerHTML = '▶️ Reproducir Himno';
+        });
+
+        audio.addEventListener('ended', () => {
+            btnPlay.innerHTML = '▶️ Reproducir Himno';
+        });
+    }
+});
+</script>
+{% endblock %}

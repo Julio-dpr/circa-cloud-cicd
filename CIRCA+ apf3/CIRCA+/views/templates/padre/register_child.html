@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Nuevo Hijo | Familia CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px; padding-bottom: 50px;">
+    <div style="max-width: 620px; margin: 0 auto; background: var(--circa-white); padding: 32px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-green);">
+        <div style="margin-bottom: 22px;">
+            <a href="{{ url_for('parent.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver a Mis Hijos
+            </a>
+            <h2 style="font-size: 1.6rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 6px;">
+                ➕ Registrar Hijo(a) en la Red CIRCA
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--circa-gray-600);">
+                Ingresa los datos del estudiante matriculado. El sistema generará automáticamente su código único, su código QR personal, su billetera de CIRCA Coins y su billetera de dinero.
+            </p>
+        </div>
+
+        <form action="{{ url_for('parent.register_child') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Nombres del Estudiante <span class="req">*</span></label>
+                    <input type="text" name="first_name" class="form-control" placeholder="Ej: Mateo André" required>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Apellidos del Estudiante <span class="req">*</span></label>
+                    <input type="text" name="last_name" class="form-control" placeholder="Ej: Mamani Quispe" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">DNI del Alumno <span class="req">*</span></label>
+                    <input type="text" name="dni" maxlength="8" class="form-control" placeholder="8 dígitos" required>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Fecha de Nacimiento</label>
+                    <input type="date" name="birth_date" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Género</label>
+                    <select name="gender" class="form-control">
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Parentesco con el Alumno <span class="req">*</span></label>
+                    <select name="relationship" class="form-control">
+                        <option value="Madre">Madre</option>
+                        <option value="Padre">Padre</option>
+                        <option value="Tutor / Apoderado">Tutor / Apoderado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Colegio de la Red CIRCA <span class="req">*</span></label>
+                <select name="school_id" class="form-control" required>
+                    <option value="">-- Seleccione Colegio --</option>
+                    {% for s in schools %}
+                    <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Selector de Nivel, Grado y Sección con Botones -->
+            <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 20px; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 800; color: #334155; text-transform: uppercase;">
+                    1. Seleccione Nivel Educativo <span class="req">*</span>
+                </label>
+                <div style="display: flex; gap: 8px; margin-top: 4px; margin-bottom: 14px;">
+                    <button type="button" class="btn-level-child" data-level="Inicial" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;">
+                        🧒 Inicial
+                    </button>
+                    <button type="button" class="btn-level-child active" data-level="Primaria" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1.5px solid var(--circa-green); background: var(--circa-green); color: white; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;">
+                        📘 Primaria
+                    </button>
+                    <button type="button" class="btn-level-child" data-level="Secundaria" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;">
+                        🎓 Secundaria
+                    </button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label class="form-label" style="font-size: 0.78rem; font-weight: 800; color: #334155; text-transform: uppercase;">
+                            2. Grado <span class="req">*</span>
+                        </label>
+                        <select name="grade" id="child-grade-select" class="form-control" style="background: white; font-weight: 700;" required>
+                            <!-- Se puebla según el nivel -->
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="text-align: left; margin-bottom: 0;">
+                        <label class="form-label" style="font-size: 0.78rem; font-weight: 800; color: #334155; text-transform: uppercase;">
+                            3. Sección <span class="req">*</span>
+                        </label>
+                        <select name="section" class="form-control" style="background: white; font-weight: 700;" required>
+                            <option value="A" selected>Sección A</option>
+                            <option value="B">Sección B</option>
+                            <option value="C">Sección C</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block" style="padding: 12px; font-weight: 800; font-size: 1rem; margin-top: 15px;">
+                ✅ Registrar Alumno y Generar Credencial QR
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const gradesMap = {
+        'Inicial': ['Inicial 3 Años', 'Inicial 4 Años', 'Inicial 5 Años'],
+        'Primaria': ['1° de Primaria', '2° de Primaria', '3° de Primaria', '4° de Primaria', '5° de Primaria', '6° de Primaria'],
+        'Secundaria': ['1° de Secundaria', '2° de Secundaria', '3° de Secundaria', '4° de Secundaria', '5° de Secundaria']
+    };
+
+    const gradeSelect = document.getElementById('child-grade-select');
+    const levelBtns = document.querySelectorAll('.btn-level-child');
+
+    function updateGrades(level) {
+        if (!gradeSelect) return;
+        gradeSelect.innerHTML = '';
+        const list = gradesMap[level] || [];
+        list.forEach(g => {
+            const opt = document.createElement('option');
+            opt.value = g;
+            opt.textContent = g;
+            gradeSelect.appendChild(opt);
+        });
+    }
+
+    levelBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            levelBtns.forEach(b => {
+                b.style.background = 'white';
+                b.style.color = '#334155';
+                b.style.borderColor = '#cbd5e1';
+                b.style.fontWeight = '700';
+            });
+            this.style.background = 'var(--circa-green)';
+            this.style.color = 'white';
+            this.style.borderColor = 'var(--circa-green)';
+            this.style.fontWeight = '800';
+
+            updateGrades(this.getAttribute('data-level'));
+        });
+    });
+
+    // Iniciar con Primaria
+    updateGrades('Primaria');
+});
+</script>
+{% endblock %}
+

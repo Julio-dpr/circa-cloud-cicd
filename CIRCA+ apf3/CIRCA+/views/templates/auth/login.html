@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso Institucional Multi-Rol | CIRCA+ Arequipa{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 15px; padding-bottom: 50px;">
+    <div class="login-card" style="max-width: 460px;">
+        <img src="{{ url_for('static', filename='img/logo_circa.png') }}" alt="Escudo Oficial CIRCA" class="login-logo">
+        <h2>Acceso Institucional CIRCA+</h2>
+        <p style="font-size: 0.82rem; color: var(--circa-gray-600); margin-bottom: 24px; line-height: 1.5;">
+            Federación C.I.R.C.A. Arequipa<br>
+            <span style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--circa-green-dark); font-weight: 700;">
+                Sistema Integral de Asistencia QR, Monedas CIRCA Coins y Recargas Yape
+            </span>
+        </p>
+
+        <!-- Formulario Institucional -->
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label">Usuario o Correo Institucional</label>
+                <input type="text" name="username" class="form-control" placeholder="Ej: admin.circa, docente.asa o padre.familia" required>
+            </div>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block" style="padding: 12px; font-size: 0.95rem; font-weight: 700;">
+                🔐 Iniciar Sesión
+            </button>
+        </form>
+
+        <div style="margin-top: 18px; font-size: 0.85rem; color: var(--circa-gray-600);">
+            ¿Es padre de familia nuevo? 
+            <a href="{{ url_for('auth.register_parent') }}" style="color: var(--circa-green); font-weight: 700; text-decoration: underline;">
+                Crear cuenta de Padre
+            </a>
+        </div>
+
+        <!-- Accesos Demostrativos de Evaluación (Los 4 Roles) -->
+        <div class="demo-login-box" style="margin-top: 25px; padding: 18px; border-radius: var(--radius-md); background: #f8fafc; border: 1px dashed var(--circa-gray-300);">
+            <h5 style="font-size: 0.82rem; color: var(--circa-gray-700); font-weight: 800; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.03em;">
+                Accesos de Prueba Rápida (4 Roles):
+            </h5>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- 1. Administrador -->
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <input type="hidden" name="demo_login" value="admin">
+                    <button type="submit" class="btn btn-block" style="background: #1e293b; color: #f8fafc; padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
+                        <span style="font-size: 1.1rem; margin-right: 8px;">🛡️</span>
+                        <div style="text-align: left; line-height: 1.2;">
+                            <div style="font-weight: 800; font-size: 0.82rem;">Administrador General (admin.circa)</div>
+                            <div style="font-size: 0.7rem; opacity: 0.8;">Gestión de usuarios, auditoría, Yape y reglas de monedas</div>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- 2. Docente -->
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <input type="hidden" name="demo_login" value="docente">
+                    <button type="submit" class="btn btn-green btn-block" style="padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
+                        <span style="font-size: 1.1rem; margin-right: 8px;">📷</span>
+                        <div style="text-align: left; line-height: 1.2;">
+                            <div style="font-weight: 800; font-size: 0.82rem;">Docente de Aula (docente.asa)</div>
+                            <div style="font-size: 0.7rem; opacity: 0.9;">Lector QR cámara, puntualidad y CIRCA Coins</div>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- 3. Director -->
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <input type="hidden" name="demo_login" value="director">
+                    <button type="submit" class="btn btn-yellow btn-block" style="padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
+                        <span style="font-size: 1.1rem; margin-right: 8px;">👨‍🏫</span>
+                        <div style="text-align: left; line-height: 1.2;">
+                            <div style="font-weight: 800; font-size: 0.82rem;">Director Institucional (director.asa)</div>
+                            <div style="font-size: 0.7rem; opacity: 0.85;">Supervisión de vacantes, comunicados y asistencia</div>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- 4. Padre de Familia -->
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <input type="hidden" name="demo_login" value="padre">
+                    <button type="submit" class="btn btn-block" style="background: #ffffff; border: 1.5px solid var(--circa-gray-300); color: var(--circa-gray-800); padding: 8px 12px; justify-content: flex-start; text-transform: none; border-radius: 6px;">
+                        <span style="font-size: 1.1rem; margin-right: 8px;">👨‍👩‍👧</span>
+                        <div style="text-align: left; line-height: 1.2;">
+                            <div style="font-weight: 800; font-size: 0.82rem;">Padre de Familia (padre.familia)</div>
+                            <div style="font-size: 0.7rem; color: var(--circa-gray-600);">Perfil de hijos, QR imprimible, Coins y Yape</div>
+                        </div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

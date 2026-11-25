@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Bitácora de Auditoría del Sistema | Administración CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel Admin
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-gray-800); font-weight: 800; margin-top: 4px;">
+                📜 Bitácora de Auditoría del Sistema
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Registro inmutable de acciones administrativas: aprobaciones de recarga, bloqueos de cuenta, ajustes y emisión de credenciales.
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Registros de Auditoría -->
+    <div style="background: var(--circa-white); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+        <div class="table-responsive">
+            <table class="table-circa" style="font-size: 0.85rem;">
+                <thead>
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Usuario Responsable</th>
+                        <th>Rol</th>
+                        <th>Acción Ejecutada</th>
+                        <th>Entidad</th>
+                        <th>Detalle de la Operación</th>
+                        <th>IP Origen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in logs %}
+                    <tr>
+                        <td style="white-space: nowrap; font-family: monospace;">{{ l.created_at }}</td>
+                        <td><strong>{{ l.user_name }}</strong></td>
+                        <td>
+                            <span class="status-pill {% if l.user_role == 'admin' %}Aprobada{% elif l.user_role == 'director' %}Destacado{% elif l.user_role == 'docente' %}En-Revisión{% else %}Observada{% endif %}" style="font-size: 0.72rem; padding: 2px 6px;">
+                                {{ l.user_role }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--circa-green-dark);">{{ l.action }}</strong>
+                        </td>
+                        <td>
+                            <span style="font-size: 0.75rem; background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">
+                                {{ l.target_type }} {% if l.target_id %}(#{{ l.target_id }}){% endif %}
+                            </span>
+                        </td>
+                        <td>{{ l.details }}</td>
+                        <td style="font-family: monospace; color: var(--circa-gray-500);">{{ l.ip_address or 'Localhost' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--circa-gray-500); padding: 25px;">
+                            No hay eventos de auditoría registrados con los filtros seleccionados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

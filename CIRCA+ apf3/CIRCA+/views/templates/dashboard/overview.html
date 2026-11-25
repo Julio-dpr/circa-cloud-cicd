@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Directivo | Gestión de Admisiones CIRCA+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 30px;">
+    <!-- Encabezado del Dashboard -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <span class="section-tag" style="background: var(--circa-yellow); color: var(--circa-green-dark);">Panel Directivo ASA</span>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Gestión de Admisiones y Vacantes
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Usuario: <strong>{{ current_user.full_name }}</strong> ({{ current_user.role | upper }})
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('dashboard.attendance') }}" class="btn btn-green btn-sm">
+                📋 Control de Asistencia
+            </a>
+            <a href="{{ url_for('dashboard.announcements') }}" class="btn btn-outline-white btn-sm" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark);">
+                📢 Publicar Comunicado
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Métricas -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-gray-600);">
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--circa-gray-800); line-height: 1;">{{ metrics.total or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 5px;">Total Postulaciones</div>
+        </div>
+
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-yellow);">
+            <div style="font-size: 1.8rem; font-weight: 700; color: #854d0e; line-height: 1;">{{ metrics.pending or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 5px;">En Evaluación</div>
+        </div>
+
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-green);">
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--circa-green); line-height: 1;">{{ metrics.approved or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 5px;">Vacantes Aprobadas</div>
+        </div>
+
+        <div style="background: var(--circa-white); padding: 18px; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--circa-gray-200); border-top: 3px solid var(--circa-red);">
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--circa-red); line-height: 1;">{{ metrics.observed or 0 }}</div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600); margin-top: 5px;">Observadas</div>
+        </div>
+    </div>
+
+    <!-- Supervisión de Asistencia, Puntualidad y Monedas CIRCA Coins (Panel Directivo) -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <!-- Tarjeta de Puntualidad y Asistencia Escolar -->
+        <div style="background: var(--circa-white); padding: 22px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-left: 4px solid var(--circa-green);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    📊 Supervisión de Asistencia Escolar y Puntualidad
+                </h3>
+                <a href="{{ url_for('dashboard.attendance') }}" class="btn btn-outline-white btn-sm" style="font-size: 0.75rem; border: 1px solid var(--circa-green); color: var(--circa-green-dark);">
+                    Ver Control Diario &rarr;
+                </a>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                <div style="background: var(--circa-sillar); padding: 12px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--circa-green);">
+                        {{ punctuality_stats.total_present or 0 }}
+                    </div>
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600);">Llegadas Puntuales</div>
+                </div>
+
+                <div style="background: var(--circa-sillar); padding: 12px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 1.4rem; font-weight: 800; color: #854d0e;">
+                        {{ punctuality_stats.total_tardy or 0 }}
+                    </div>
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--circa-gray-600);">Tardanzas</div>
+                </div>
+
+                <div style="background: #fef3c7; padding: 12px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 1.4rem; font-weight: 800; color: #b45309;">
+                        {{ punctuality_stats.total_coins_awarded or 0 }} 🪙
+                    </div>
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #92400e;">Coins por Puntualidad</div>
+                </div>
+            </div>
+
+            <div style="font-size: 0.8rem; color: var(--circa-gray-600);">
+                💡 Los docentes registran la asistencia en tiempo real mediante el lector QR personal de cada alumno.
+            </div>
+        </div>
+
+        <!-- Tarjeta de Talleres y Participación Escolar -->
+        <div style="background: var(--circa-white); padding: 22px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-left: 4px solid var(--circa-yellow);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    🏆 Actividades y Talleres Extracurriculares
+                </h3>
+                <span style="font-size: 0.75rem; color: var(--circa-gray-500); font-weight: 700;">Últimas participaciones</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 120px; overflow-y: auto;">
+                {% for wp in recent_workshops %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #fafaf9; border-radius: 4px; font-size: 0.78rem;">
+                    <div>
+                        <strong>{{ wp.student_name }}</strong> &bull; <span style="color: var(--circa-green-dark);">{{ wp.workshop_title }}</span>
+                        <div style="font-size: 0.68rem; color: var(--circa-gray-500);">Docente: {{ wp.teacher_name }}</div>
+                    </div>
+                    <span style="font-weight: 800; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 8px; font-size: 0.72rem;">
+                        +{{ wp.coins_awarded }} 🪙
+                    </span>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--circa-gray-400); font-size: 0.8rem; padding: 10px;">
+                    No se registran participaciones recientes en talleres.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div style="background: var(--circa-white); padding: 18px 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 25px; border: 1px solid var(--circa-gray-200);">
+        <form action="{{ url_for('dashboard.overview') }}" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 220px;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--circa-gray-600); text-transform: uppercase;">Filtrar por Colegio ASA:</label>
+                <select name="colegio" class="form-control" style="margin-top: 4px;">
+                    <option value="">-- Todos los colegios de ASA --</option>
+                    {% for s in schools %}
+                    <option value="{{ s.id }}" {% if selected_school_id == s.id %}selected{% endif %}>
+                        {{ s.name }} ({{ s.available_vacancies }} vacantes)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 180px;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--circa-gray-600); text-transform: uppercase;">Filtrar por Estado:</label>
+                <select name="estado" class="form-control" style="margin-top: 4px;">
+                    <option value="">-- Todos los estados --</option>
+                    <option value="En Revisión" {% if selected_status == 'En Revisión' %}selected{% endif %}>En Revisión</option>
+                    <option value="Aprobada" {% if selected_status == 'Aprobada' %}selected{% endif %}>Aprobada</option>
+                    <option value="Observada" {% if selected_status == 'Observada' %}selected{% endif %}>Observada</option>
+                    <option value="Matriculado" {% if selected_status == 'Matriculado' %}selected{% endif %}>Matriculado</option>
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-yellow btn-sm" style="padding: 11px 20px;">
+                    Aplicar Filtros
+                </button>
+                <a href="{{ url_for('dashboard.overview') }}" class="btn btn-outline-white btn-sm" style="padding: 10px 14px; border: 1px solid var(--circa-gray-300); color: var(--circa-gray-600);">
+                    Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de Postulaciones -->
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Expediente</th>
+                    <th>Estudiante</th>
+                    <th>DNI</th>
+                    <th>Colegio Solicitado</th>
+                    <th>Grado y Nivel</th>
+                    <th>Apoderado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if admissions %}
+                    {% for adm in admissions %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--circa-green-dark);">{{ adm.application_code }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--circa-gray-600);">{{ adm.created_at }}</div>
+                        </td>
+                        <td>
+                            <strong>{{ adm.student_last_name }}, {{ adm.student_first_name }}</strong>
+                        </td>
+                        <td>{{ adm.student_dni }}</td>
+                        <td>
+                            <span style="font-size: 0.85rem; font-weight: 600;">{{ adm.school_name }}</span>
+                        </td>
+                        <td>
+                            <span style="font-size: 0.85rem;">{{ adm.grade }}</span>
+                            <div style="font-size: 0.72rem; color: var(--circa-gray-600);">{{ adm.level }}</div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.85rem;">{{ adm.parent_name }}</div>
+                            <div style="font-size: 0.75rem; color: var(--circa-gray-600);">📞 {{ adm.parent_phone }}</div>
+                        </td>
+                        <td>
+                            <span class="status-pill {{ adm.status | replace(' ', '-') }}">
+                                {{ adm.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" 
+                                        class="btn btn-yellow btn-sm btn-open-status-modal"
+                                        data-id="{{ adm.id }}"
+                                        data-code="{{ adm.application_code }}"
+                                        data-student="{{ adm.student_last_name }}, {{ adm.student_first_name }}"
+                                        data-status="{{ adm.status }}"
+                                        data-notes="{{ adm.review_notes or '' }}"
+                                        title="Evaluar y cambiar estado">
+                                    ⚙️ Dictaminar
+                                </button>
+                                <a href="{{ url_for('admission.ticket', code=adm.application_code) }}" 
+                                   class="btn btn-outline-white btn-sm" 
+                                   style="border-color: var(--circa-gray-300); color: var(--circa-gray-800);"
+                                   target="_blank" title="Ver ficha oficial">
+                                    📄
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--circa-gray-600);">
+                            No hay postulaciones registradas que coincidan con los filtros seleccionados.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL DE DICTAMEN / CAMBIO DE ESTADO -->
+<div id="update-status-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: var(--circa-white); width: 90%; max-width: 500px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; border-top: 6px solid var(--circa-green);">
+        <div style="padding: 20px 25px; background: var(--circa-sillar); border-bottom: 1px solid var(--circa-gray-200); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800;">
+                Evaluación de Solicitud de Matrícula
+            </h3>
+            <span class="close-modal" style="cursor: pointer; font-size: 1.5rem; color: var(--circa-gray-600);">&times;</span>
+        </div>
+
+        <form id="modal-update-form" method="POST" style="padding: 25px;">
+            <div style="margin-bottom: 15px; font-size: 0.9rem;">
+                Expediente: <strong id="modal-app-code" style="color: var(--circa-green-dark);"></strong><br>
+                Estudiante: <strong id="modal-student-name"></strong>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nuevo Dictamen / Estado de Vacante:</label>
+                <select name="status" id="modal-status-select" class="form-control" required>
+                    <option value="En Revisión">⏳ En Revisión (En espera de documentos)</option>
+                    <option value="Aprobada">✅ Aprobada (Vacante asignada formalmente)</option>
+                    <option value="Observada">⚠️ Observada (Falta subsanación)</option>
+                    <option value="Matriculado">🎓 Matriculado Definitivo</option>
+                </select>
+                <div style="font-size: 0.75rem; color: var(--circa-gray-600); margin-top: 4px;">
+                    * Al marcar "Aprobada", se descuenta automáticamente 1 vacante del colegio correspondiente.
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label class="form-label">Observaciones para el Padre de Familia:</label>
+                <textarea name="notes" id="modal-notes-input" class="form-control" rows="3" placeholder="Indique indicaciones de fechas, sección asignada o documentos faltantes..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-outline-white btn-sm close-modal" style="border-color: var(--circa-gray-300); color: var(--circa-gray-600);">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-green btn-sm">
+                    Guardar Dictamen
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+# Entornos y credenciales
+.env
+.env.*
+!.env.example
+
+# Binarios y ejecutables grandes
+*.exe
+cloudflared.exe
+*.bat
+
+# Python bytecode y caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Bases de datos SQLite locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Archivos de editores y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

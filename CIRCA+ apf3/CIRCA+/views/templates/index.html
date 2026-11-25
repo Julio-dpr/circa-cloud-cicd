@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}CIRCA+ | Admisión y Gestión de Colegios CIRCA - Alto Selva Alegre{% endblock %}
+
+{% block content %}
+<!-- HERO PRINCIPAL -->
+<section class="hero-circa">
+    <div class="hero-container">
+        <div class="hero-text">
+            <div class="hero-pill">
+                ⭐ Convocatoria Matrícula y Admisión 2026
+            </div>
+            <h1 class="hero-title">
+                Educación con Valores y Fe para <span class="highlight-yellow">Arequipa</span> en los Colegios <span
+                    class="highlight-yellow">CIRCA</span>
+            </h1>
+            <p class="hero-subtitle">
+                Continuando el legado de amor y servicio del <strong>Padre Carlos Pozzo, S.J.</strong> Elige el colegio
+                de tu preferencia en <strong>Alto Selva Alegre</strong>, postula en línea y obtén tu ficha oficial de
+                matrícula con código de seguimiento.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('admission.apply') }}" class="btn btn-yellow">
+                    Postular a Matrícula 2026
+                </a>
+                <a href="{{ url_for('uniform.catalog') }}" class="btn btn-outline-white">
+                    👕 Ver Catálogo de Uniforme
+                </a>
+                <a href="{{ url_for('main.about') }}" class="btn btn-outline-white">
+                    📖 Conócenos más
+                </a>
+            </div>
+        </div>
+
+        <!-- Tarjeta Rápida Hero con Métricas y Buscador -->
+        <div class="hero-card">
+            <div class="hero-card-header">
+                <img src="{{ url_for('static', filename='img/logo_circa.png') }}" alt="CIRCA"
+                    style="width: 38px; height: 38px;">
+                <div>
+                    <h3>Piloto Alto Selva Alegre</h3>
+                    <div style="font-size: 0.8rem; color: var(--circa-gray-600);">Red Educativa de Convenio con el
+                        Estado</div>
+                </div>
+            </div>
+
+            <div class="hero-stats-row">
+                <div class="stat-box">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Colegios ASA</div>
+                </div>
+                <div class="stat-box yellow">
+                    <div class="stat-number">{{ stats.total_available }}</div>
+                    <div class="stat-label">Vacantes Libres</div>
+                </div>
+                <div class="stat-box red">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Gratuito MINEDU</div>
+                </div>
+            </div>
+
+            <!-- Buscador Rápido de Estado -->
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed var(--circa-gray-200);">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: var(--circa-green-dark); display: block; margin-bottom: 6px;">
+                    🔍 ¿Ya postulaste? Consulta el estado de tu trámite:
+                </label>
+                <form action="{{ url_for('admission.track') }}" method="GET" class="track-form-mini">
+                    <input type="text" name="q" placeholder="Ingresa DNI del alumno o código..." class="track-input"
+                        required>
+                    <button type="submit" class="btn btn-green btn-sm">Consultar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN: LOS 4 COLEGIOS DE ALTO SELVA ALEGRE -->
+<section class="section-wrapper">
+    <div class="section-header">
+        <span class="section-tag">Directorio Oficial ASA</span>
+        <h2 class="section-title">Colegios CIRCA en <span>Alto Selva Alegre</span></h2>
+        <p class="section-subtitle">
+            Selecciona el plantel educativo de tu preferencia para conocer sus instalaciones, niveles disponibles y
+            postular directamente a una vacante para tu menor hijo(a).
+        </p>
+    </div>
+
+    <div class="schools-grid">
+        {% for school in schools %}
+        <div class="school-card">
+            <div class="school-card-banner"
+                style="background: linear-gradient(135deg, {{ school.color_accent }} 0%, #073819 100%); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {% if school.code == 'SMP-ASA' %}
+                    <div
+                        style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_san_martin.png') }}" alt="Escudo San Martín"
+                            style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% elif school.code == 'SRL-ASA' %}
+                    <div
+                        style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_santa_rosa.png') }}"
+                            alt="Insignia Santa Rosa" style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% elif school.code == 'SJO-ASA' %}
+                    <div
+                        style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_san_jose.png') }}" alt="Insignia San José"
+                            style="height: 24px; width: auto; object-fit: contain; border-radius: 50%;">
+                    </div>
+                    {% elif school.code == 'NSG-ASA' %}
+                    <div
+                        style="background: #ffffff; padding: 2px 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--circa-yellow);">
+                        <img src="{{ url_for('static', filename='img/escudo_guadalupe.png') }}" alt="Insignia Guadalupe"
+                            style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                    {% endif %}
+                    <span class="school-badge-code">{{ school.code }}</span>
+                </div>
+                <span class="school-vacancies-chip">
+                    🟢 {{ school.available_vacancies }} vacantes disponibles
+                </span>
+            </div>
+
+            <div class="school-card-body">
+                <h3 class="school-card-title">{{ school.name }}</h3>
+                <div class="school-card-motto">“{{ school.motto }}”</div>
+
+                <ul class="school-meta-list">
+                    <li class="school-meta-item">
+                        <span>📍</span>
+                        <div><strong>Dirección:</strong> {{ school.address }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>🎓</span>
+                        <div><strong>Niveles:</strong> {{ school.levels }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>⏰</span>
+                        <div><strong>Turnos:</strong> {{ school.shifts }}</div>
+                    </li>
+                    <li class="school-meta-item">
+                        <span>👤</span>
+                        <div><strong>Dirección:</strong> {{ school.director_name }}</div>
+                    </li>
+                </ul>
+
+                {% if school.code == 'SMP-ASA' %}
+                <div
+                    style="margin-bottom: 15px; padding: 10px 14px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div>
+                        <div
+                            style="font-size: 0.82rem; font-weight: 700; color: var(--circa-green-dark); line-height: 1.2;">
+                            Recorrido en Video
+                        </div>
+                        <div
+                            style="font-size: 0.74rem; font-weight: 500; color: var(--circa-gray-600); margin-top: 2px;">
+                            Conoce el colegio por dentro
+                        </div>
+                    </div>
+                    <a href="{{ url_for('school.detail', school_id=school.id) }}#video-recorrido"
+                        class="btn btn-sm btn-green"
+                        style="font-size: 0.76rem; padding: 5px 12px; text-decoration: none; font-weight: 700;">
+                        Ver Video ▶
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="school-card-footer">
+                    <a href="{{ url_for('admission.apply', colegio=school.id) }}" class="btn btn-yellow btn-sm"
+                        style="flex: 1;">
+                        Postular Aquí
+                    </a>
+                    <a href="{{ url_for('school.detail', school_id=school.id) }}" class="btn btn-green btn-sm"
+                        style="background: var(--circa-green-soft); color: var(--circa-green-dark); border: 1px solid var(--circa-green);">
+                        Ver Detalles
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- SECCIÓN: CONÓCENOS MÁS CIRCA Y PADRE CARLOS POZZO -->
+<section style="background: var(--circa-gray-100); padding: 70px 20px;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div class="pozzo-feature">
+            <div class="pozzo-visual">
+                <div class="pozzo-emblem-box"
+                    style="width: 170px; height: 215px; overflow: hidden; padding: 0; border: 2px solid var(--circa-yellow); border-radius: var(--radius-md);">
+                    <img src="{{ url_for('static', filename='img/padre_carlos_pozzo.png') }}"
+                        alt="Padre Carlos Pozzo, S.J."
+                        style="width: 100%; height: 100%; object-fit: cover; object-position: top center;">
+                </div>
+                <h3 style="color: var(--circa-green-dark); font-weight: 800; margin-bottom: 4px;">Padre Carlos Pozzo,
+                    S.J.</h3>
+                <div style="color: var(--circa-red); font-weight: 700; font-size: 0.85rem;">Fundador de CIRCA</div>
+                <div style="font-size: 0.8rem; color: var(--circa-gray-600); margin-top: 4px;">1918 (Italia) - 2008
+                    (Arequipa)</div>
+            </div>
+
+            <div class="pozzo-details">
+                <span class="section-tag"
+                    style="background: var(--circa-yellow-soft); color: #8a6400; border-color: var(--circa-yellow);">Identidad
+                    y Mística</span>
+                <h3 style="font-size: 1.8rem; font-weight: 800; color: var(--circa-green-dark); margin: 10px 0 16px;">
+                    Una obra nacida de la fe para servir a los más necesitados
+                </h3>
+                <div class="pozzo-quote">
+                    “Educar no es sólo transmitir conocimientos, es sembrar en el corazón del niño el amor a Dios, la
+                    dignidad del trabajo y la caridad fraterna.”
+                </div>
+                <p>
+                    Desde 1959, los <strong>Círculos Sociales Católicos de Arequipa (C.I.R.C.A.)</strong> han
+                    transformado las zonas periféricas de la Ciudad Blanca, erigiendo decenas de colegios, albergues de
+                    acogida y capillas para brindar una educación gratuita de calidad y con hondos valores humanos y
+                    cristianos a las familias más vulnerables.
+                </p>
+                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ url_for('main.about') }}" class="btn btn-green btn-sm">
+                        Conocer la Historia Completa &rarr;
+                    </a>
+                    <a href="{{ url_for('main.about') }}#himno-circa" class="btn btn-yellow btn-sm"
+                        style="font-weight: 700;">
+                        🎵 Himno Oficial de CIRCA
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Valores CIRCA -->
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">✝️</div>
+                <h4>Fe y Valores Católicos</h4>
+                <p>Formación integral con base espiritual, respeto mariano y vivencia diaria de los sacramentos.</p>
+            </div>
+            <div class="value-card yellow">
+                <div class="value-icon">🤝</div>
+                <h4>Solidaridad y Comunidad</h4>
+                <p>Apoyo constante a las familias de Arequipa, promoviendo el compañerismo y el servicio al prójimo.</p>
+            </div>
+            <div class="value-card red">
+                <div class="value-icon">📚</div>
+                <h4>Excelencia y Superación</h4>
+                <p>Educación técnica y científica con docentes comprometidos bajo el marco del Ministerio de Educación.
+                </p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🕊️</div>
+                <h4>Sencillez y Paz</h4>
+                <p>Inculcamos la humildad evangélica y el espíritu de paz que caracterizó la vida del Padre Carlos
+                    Pozzo.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN: BANNER UNIFORMES Y COMUNICADOS -->
+<section class="section-wrapper">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <!-- Banner Uniforme Minimalista -->
+        <div
+            style="background: var(--circa-white); border: 1px solid var(--circa-gray-200); border-radius: var(--radius-md); padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <span class="section-tag"
+                    style="background: var(--circa-yellow-soft); color: #855c00; border-color: var(--circa-yellow);">Identidad
+                    Escolar</span>
+                <h3 style="font-size: 1.4rem; font-weight: 700; color: var(--circa-green-dark); margin: 10px 0;">
+                    Catálogo de Uniformes Escolares Oficiales
+                </h3>
+                <p style="color: var(--circa-gray-600); font-size: 0.92rem; margin-bottom: 20px; line-height: 1.6;">
+                    Revisa las especificaciones reglamentarias para el <strong>Uniforme de Gala/Diario</strong> y el
+                    <strong>Buzo Deportivo Institucional</strong> (colores oficiales: verde, amarillo y blanco), así
+                    como los puntos de confección recomendados en Selva Alegre.
+                </p>
+            </div>
+            <div>
+                <a href="{{ url_for('uniform.catalog') }}" class="btn btn-yellow btn-sm">
+                    👔 Explorar Uniformes por Nivel
+                </a>
+            </div>
+        </div>
+
+        <!-- Comunicados Oficiales Recientes -->
+        <div
+            style="background: var(--circa-white); border: 1px solid var(--circa-gray-200); border-radius: var(--radius-md); padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--circa-green-dark);">
+                    📢 Avisos y Circulares
+                </h3>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--circa-red); text-transform: uppercase;">
+                    Actualizado
+                </span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for notice in announcements %}
+                <div
+                    style="border-left: 4px solid {% if notice.priority == 'Destacado' %}var(--circa-yellow){% elif notice.priority == 'Urgente' %}var(--circa-red){% else %}var(--circa-green){% endif %}; padding-left: 12px;">
+                    <div style="font-size: 0.78rem; color: var(--circa-gray-600); display: flex; gap: 8px;">
+                        <span>🏷️ {{ notice.category }}</span>
+                        <span>•</span>
+                        <span>{{ notice.author }}</span>
+                    </div>
+                    <div style="font-weight: 700; color: var(--circa-gray-900); font-size: 0.92rem; margin-top: 2px;">
+                        {{ notice.title }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

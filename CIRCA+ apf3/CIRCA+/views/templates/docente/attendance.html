@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Escáner de Asistencia QR | Docencia CIRCA+{% endblock %}
+
+{% block extra_head %}
+<!-- Librería local del Escáner QR de Alta Velocidad -->
+<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
+<style>
+    #qr-reader {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 2px solid var(--circa-green);
+        background: #000;
+    }
+    #qr-reader__scan_region video {
+        border-radius: 8px;
+    }
+    .scan-feedback-card {
+        transition: all 0.3s ease;
+        animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-wrapper" style="padding-top: 25px;">
+    <!-- Encabezado -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <a href="{{ url_for('teacher.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
+                &larr; Volver al Panel de Docente
+            </a>
+            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
+                Lector y Control de Asistencia QR
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
+                Colegio: <strong>{{ school.name if school else 'CIRCA' }}</strong> • Aula: <strong>{{ selected_grade }} "{{ selected_section }}"</strong> • Fecha: <strong>{{ today }}</strong>
+            </div>
+        </div>
+
+        <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 10px 16px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.4rem;">⏰</span>
+            <div>
+                <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #065f46;">Horario Límite Puntualidad:</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #047857;">Hasta las {{ rule.punctuality_cutoff_time if rule else '08:00' }} AM</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal: Escáner a la Izquierda, Feedback y Lista a la Derecha -->
+    <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: flex-start;">
+        
+        <!-- Tarjeta del Escáner de Cámara QR -->
+        <div style="background: var(--circa-white); padding: 25px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-green);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 1.15rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                    📷 Escanear Credencial del Alumno
+                </h3>
+                <span id="scanner-status-badge" style="font-size: 0.75rem; background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-weight: 700;">
+                    Iniciando cámara...
+                </span>
+            </div>
+
+            <p style="font-size: 0.82rem; color: var(--circa-gray-600); margin-bottom: 15px; line-height: 1.4;">
+                Apunta la cámara del dispositivo al código QR personal que porta el estudiante en su tarjeta escolar.
+            </p>
+
+            <!-- Visor de la Cámara -->
+            <div id="qr-reader"></div>
+
+            <div style="margin-top: 15px; display: flex; gap: 8px;">
+                <button id="btn-toggle-camera" class="btn btn-outline-white btn-sm btn-block" style="border: 1px solid var(--circa-gray-300); font-size: 0.82rem;">
+                    🔄 Cambiar Cámara (Frontal/Trasera)
+                </button>
+            </div>
+
+            <!-- Entrada Alternativa por Código de Prueba / Lector USB -->
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed var(--circa-gray-300);">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-600); text-transform: uppercase;">
+                    O ingresar token QR manualmente (Simulador):
+                </label>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <select id="quick-student-token" class="form-control" style="font-size: 0.85rem;">
+                        <option value="">-- Seleccionar alumno para simular QR --</option>
+                        {% for st in students %}
+                        <option value="{{ st.qr_token }}">{{ st.last_name }}, {{ st.first_name }} ({{ st.dni }})</option>
+                        {% endfor %}
+                    </select>
+                    <button id="btn-simulate-qr" class="btn btn-green btn-sm" style="white-space: nowrap;">
+                        ⚡ Escanear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Resultados en Vivo y Confirmación -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Tarjeta Dinámica de Último Escaneo -->
+            <div id="scan-result-card" style="background: var(--circa-white); padding: 25px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200); border-left: 5px solid var(--circa-gray-400);">
+                <div id="scan-empty-state" style="text-align: center; padding: 30px 15px; color: var(--circa-gray-500);">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🏷️</div>
+                    <div style="font-weight: 700; font-size: 1.1rem; color: var(--circa-gray-700);">Esperando lectura de código QR...</div>
+                    <div style="font-size: 0.85rem; margin-top: 5px;">Los datos del alumno y las CIRCA Coins ganadas aparecerán aquí inmediatamente tras escanear.</div>
+                </div>
+
+                <div id="scan-success-content" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                        <div>
+                            <span id="res-badge-status" class="status-pill Aprobada" style="font-size: 0.85rem; padding: 4px 12px;">
+                                Presente
+                            </span>
+                            <span id="res-time-pill" style="font-size: 0.8rem; font-family: monospace; background: var(--circa-sillar); padding: 4px 8px; border-radius: 6px; font-weight: 700; margin-left: 6px;">
+                                ⏱️ 07:54:12 AM
+                            </span>
+                        </div>
+                        <div id="res-coins-badge" style="background: #fef3c7; color: #92400e; font-weight: 800; padding: 4px 10px; border-radius: 12px; font-size: 0.88rem;">
+                            🪙 +5 CIRCA Coins
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 18px; align-items: center; margin-bottom: 16px;">
+                        <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--circa-green); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; flex-shrink: 0;">
+                            🎓
+                        </div>
+                        <div>
+                            <h3 id="res-student-name" style="font-size: 1.35rem; color: var(--circa-green-dark); font-weight: 800; margin: 0;">
+                                Nombre del Estudiante
+                            </h3>
+                            <div style="font-size: 0.85rem; color: var(--circa-gray-600); margin-top: 2px;">
+                                Código: <strong id="res-student-code">ALU-2026-0001</strong> • DNI: <strong id="res-student-dni">72839102</strong>
+                            </div>
+                            <div style="font-size: 0.82rem; color: var(--circa-gray-700); margin-top: 2px;">
+                                Aula: <span id="res-student-classroom">1° de Primaria "A"</span> • <span id="res-student-school">I.E. San Martín de Porres</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid var(--circa-gray-200); border-radius: 8px; padding: 12px 16px; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="color: var(--circa-gray-600);">Nuevo Saldo de Monedas:</span>
+                            <strong id="res-new-balance" style="color: #b45309; font-size: 1.05rem; margin-left: 4px;">30 🪙</strong>
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--circa-green); font-weight: 700;">
+                            ✓ Registro seguro guardado en servidor
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen Rápido del Aula -->
+            <div style="background: var(--circa-white); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--circa-gray-200);">
+                <h4 style="font-size: 1rem; color: var(--circa-gray-800); font-weight: 800; margin-bottom: 12px;">
+                    Resumen de Registros de Hoy:
+                </h4>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div style="font-size: 0.88rem;">
+                        Presentes: <strong id="stat-present" style="color: var(--circa-green);">{{ daily_summary.presents or 0 }}</strong>
+                    </div>
+                    <div style="font-size: 0.88rem;">
+                        Tardanzas: <strong id="stat-late" style="color: #854d0e;">{{ daily_summary.lates or 0 }}</strong>
+                    </div>
+                    <div style="font-size: 0.88rem;">
+                        Faltas: <strong id="stat-excused" style="color: #0284c7;">{{ daily_summary.excused or 0 }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const scannerBadge = document.getElementById("scanner-status-badge");
+        const emptyState = document.getElementById("scan-empty-state");
+        const successContent = document.getElementById("scan-success-content");
+        const resultCard = document.getElementById("scan-result-card");
+
+        let lastScannedToken = null;
+        let isProcessing = false;
+
+        function processQrToken(qrToken) {
+            if (isProcessing) return;
+            if (lastScannedToken === qrToken) {
+                // Evita doble disparo por frame continuo
+                setTimeout(() => { lastScannedToken = null; }, 3000);
+                return;
+            }
+
+            isProcessing = true;
+            lastScannedToken = qrToken;
+            scannerBadge.innerText = "Procesando código...";
+            scannerBadge.style.background = "#e0e7ff";
+            scannerBadge.style.color = "#3730a3";
+
+            fetch("{{ url_for('teacher.scan_qr_api') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    qr_token: qrToken,
+                    school_id: Number("{{ selected_school_id }}"),
+                    grade: "{{ selected_grade }}",
+                    section: "{{ selected_section }}"
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                isProcessing = false;
+                scannerBadge.innerText = "Cámara lista y activa";
+                scannerBadge.style.background = "#ecfdf5";
+                scannerBadge.style.color = "#065f46";
+
+                if (data.success) {
+                    emptyState.style.display = "none";
+                    successContent.style.display = "block";
+
+                    const st = data.student;
+                    document.getElementById("res-student-name").innerText = `${st.first_name} ${st.last_name}`;
+                    document.getElementById("res-student-code").innerText = st.student_code;
+                    document.getElementById("res-student-dni").innerText = st.dni;
+                    document.getElementById("res-student-classroom").innerText = `${st.grade} "${st.section}"`;
+                    document.getElementById("res-student-school").innerText = st.school_name || "I.E. CIRCA";
+                    document.getElementById("res-time-pill").innerText = `⏱️ ${data.arrival_time}`;
+                    document.getElementById("res-new-balance").innerText = `${st.coin_balance || 0} 🪙`;
+
+                    const badge = document.getElementById("res-badge-status");
+                    const coinsBadge = document.getElementById("res-coins-badge");
+
+                    if (data.is_punctual) {
+                        badge.className = "status-pill Aprobada";
+                        badge.innerText = "Presente (Puntual)";
+                        resultCard.style.borderLeft = "5px solid var(--circa-green)";
+                        coinsBadge.style.display = "inline-block";
+                        coinsBadge.innerText = `🪙 +${data.coins_awarded} CIRCA Coins`;
+                    } else {
+                        badge.className = "status-pill En-Revisión";
+                        badge.innerText = "Tardanza";
+                        resultCard.style.borderLeft = "5px solid var(--circa-yellow)";
+                        coinsBadge.style.display = "none";
+                    }
+
+                    // Actualizar contadores visuales
+                    if (data.is_punctual) {
+                        const el = document.getElementById("stat-present");
+                        el.innerText = parseInt(el.innerText || "0") + 1;
+                    } else {
+                        const el = document.getElementById("stat-late");
+                        el.innerText = parseInt(el.innerText || "0") + 1;
+                    }
+
+                    // Efecto de sonido leve si es compatible
+                    try {
+                        let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        let osc = audioCtx.createOscillator();
+                        osc.type = "sine";
+                        osc.frequency.value = data.is_punctual ? 880 : 440;
+                        osc.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.15);
+                    } catch (e) {}
+
+                } else if (data.already_recorded) {
+                    alert(data.message);
+                } else {
+                    alert(data.message || "Error al procesar el código QR.");
+                }
+            })
+            .catch(err => {
+                isProcessing = false;
+                scannerBadge.innerText = "Error de conexión";
+                console.error("Error al procesar QR:", err);
+            });
+        }
+
+        // Inicializar Html5QrcodeScanner
+        try {
+            const html5QrCode = new Html5Qrcode("qr-reader");
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            html5QrCode.start({ facingMode: "environment" }, config, (decodedText) => {
+                processQrToken(decodedText);
+            }).then(() => {
+                scannerBadge.innerText = "Cámara activa y lista";
+                scannerBadge.style.background = "#ecfdf5";
+                scannerBadge.style.color = "#065f46";
+            }).catch(err => {
+                scannerBadge.innerText = "Cámara no disponible / Modo Simulador";
+                scannerBadge.style.background = "#fef2f2";
+                scannerBadge.style.color = "#991b1b";
+                console.warn("No se pudo iniciar la cámara web:", err);
+            });
+        } catch (err) {
+            console.warn("Html5Qrcode no inicializado:", err);
+        }
+
+        // Botón simulador de QR manual
+        document.getElementById("btn-simulate-qr").addEventListener("click", function () {
+            const token = document.getElementById("quick-student-token").value;
+            if (!token) {
+                alert("Por favor seleccione un estudiante del listado simulador.");
+                return;
+            }
+            processQrToken(token);
+        });
+    });
+</script>
+{% endblock %}
+
