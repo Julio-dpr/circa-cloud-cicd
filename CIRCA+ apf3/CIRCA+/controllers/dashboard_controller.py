@@ -78,51 +78,98 @@ def update_admission_status(admission_id):
 
     return redirect(request.referrer or url_for('dashboard.overview'))
 
-@dashboard_bp.route('/asistencia', methods=['GET', 'POST'])
+@dashboard_bp.route('/asistencia')
 def attendance():
-    """Control diario de asistencia escolar interactivo por aula y fecha."""
+    """Supervisión directiva de asistencia escolar: Consulta y monitoreo institucional por grado, sección y fecha."""
     if not require_director():
-        flash('Debe iniciar sesión como Director para acceder al control de asistencia.', 'warning')
+        flash('Debe iniciar sesión como Director para acceder a la supervisión de asistencia.', 'warning')
         return redirect(url_for('auth.login'))
 
     schools = SchoolModel.get_all()
-    selected_school_id = request.args.get('colegio', default=session.get('school_id') or 1, type=int)
-    selected_grade = request.args.get('grado', default='1° de Primaria')
-    selected_section = request.args.get('seccion', default='A')
-    selected_date = request.args.get('fecha', default=date.today().isoformat())
+    user_school_id = session.get('school_id') or 1
+    selected_school_id = request.args.get('colegio', default=user_school_id, type=int)
+    selected_grade = request.args.get('grado', default='').strip()
+    selected_section = request.args.get('seccion', default='').strip()
+    selected_status = request.args.get('estado', default='').strip()
+    selected_date = request.args.get('fecha', default=date.today().isoformat()).strip()
 
-    # Obtener registros existentes para esa fecha y aula
+    # Obtener alumnos según los filtros seleccionados
+    students = StudentModel.get_by_school_grade_section(selected_school_id, selected_grade, selected_section)
+
+    # Obtener registros de asistencia correspondientes guardados por los docentes
     existing_records = AttendanceModel.get_by_filters(
         selected_school_id, selected_grade, selected_section, selected_date
     )
     records_dict = {r['student_dni']: r for r in existing_records}
 
-    # Lista de estudiantes registrados en el aula
-    students = StudentModel.get_by_school_grade_section(selected_school_id, selected_grade, selected_section)
-    if not students:
-        base_students = AttendanceModel.get_sample_class_students()
-    else:
-        base_students = [{'name': f"{s.last_name}, {s.first_name}", 'dni': s.dni} for s in students]
+    # Resumen y nómina de supervisión
+    supervision_list = []
+    summary_counts = {
+        'total': len(students),
+        'presents': 0,
+        'lates': 0,
+        'excused': 0,
+        'unexcused': 0,
+        'unrecorded': 0
+    }
 
-    # Procesar formulario de guardado
-    if request.method == 'POST':
-        for student in base_students:
-            dni = student['dni']
-            status = request.form.get(f'status_{dni}', 'Presente')
-            notes = request.form.get(f'notes_{dni}', '')
-            AttendanceModel.record_single(
-                selected_school_id, selected_grade, selected_section,
-                student['name'], dni, status, selected_date, notes
-            )
-        flash('¡Asistencia del día guardada correctamente!', 'success')
-        return redirect(url_for('dashboard.attendance', 
-                                colegio=selected_school_id, 
-                                grado=selected_grade, 
-                                seccion=selected_section, 
-                                fecha=selected_date))
+    for idx, st in enumerate(students, 1):
+        dni = st.get('dni', '')
+        rec = records_dict.get(dni)
+        st_grade = st.get('grade') or selected_grade or '—'
+        st_section = st.get('section') or selected_section or 'A'
 
-    # Resumen estadístico del día
-    daily_summary = AttendanceModel.get_daily_summary(selected_school_id, selected_date)
+        if rec:
+            status = rec.get('status', 'Presente')
+            arrival_time = rec.get('arrival_time', '--:--')
+            notes = rec.get('notes', '')
+        else:
+            status = 'Sin Registro'
+            arrival_time = '--:--'
+            notes = ''
+
+        # Conteo para métricas
+        if status in ('Presente', 'Puntual', 'Temprano'):
+            summary_counts['presents'] += 1
+        elif status == 'Tardanza':
+            summary_counts['lates'] += 1
+        elif status == 'Falta Justificada':
+            summary_counts['excused'] += 1
+        elif status in ('Falta Injustificada', 'Falta', 'Inasistencia'):
+            summary_counts['unexcused'] += 1
+        else:
+            summary_counts['unrecorded'] += 1
+
+        # Filtro opcional por estado
+        if selected_status and selected_status.lower() != 'todos':
+            if selected_status == 'Presente' and status not in ('Presente', 'Puntual', 'Temprano'):
+                continue
+            elif selected_status == 'Tardanza' and status != 'Tardanza':
+                continue
+            elif selected_status == 'Falta' and not (status.startswith('Falta') or status in ('Inasistencia',)):
+                continue
+            elif selected_status == 'Sin Registro' and status != 'Sin Registro':
+                continue
+
+        supervision_list.append({
+            'num': idx,
+            'id': st.get('id'),
+            'student_code': st.get('student_code', '—'),
+            'dni': dni,
+            'name': f"{st.get('last_name', '')}, {st.get('first_name', '')}",
+            'grade': st_grade,
+            'section': st_section,
+            'status': status,
+            'arrival_time': arrival_time,
+            'notes': notes
+        })
+
+    # Catálogo institucional de grados disponibles para filtrar
+    available_grades = [
+        'Inicial 3 Años', 'Inicial 4 Años', 'Inicial 5 Años',
+        '1° de Primaria', '2° de Primaria', '3° de Primaria', '4° de Primaria', '5° de Primaria', '6° de Primaria',
+        '1° de Secundaria', '2° de Secundaria', '3° de Secundaria', '4° de Secundaria', '5° de Secundaria'
+    ]
 
     return render_template(
         'dashboard/attendance.html',
@@ -130,10 +177,11 @@ def attendance():
         selected_school_id=selected_school_id,
         selected_grade=selected_grade,
         selected_section=selected_section,
+        selected_status=selected_status,
         selected_date=selected_date,
-        students=base_students,
-        records_dict=records_dict,
-        daily_summary=daily_summary
+        available_grades=available_grades,
+        students=supervision_list,
+        summary=summary_counts
     )
 
 @dashboard_bp.route('/comunicados', methods=['GET', 'POST'])

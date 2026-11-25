@@ -176,12 +176,17 @@ class StudentModel:
         return to_row_list([dict(r) for r in rows])
 
     @staticmethod
-    def get_by_school_grade_section(school_id, grade, section='A'):
-        """Retorna los alumnos de un aula específica para el docente."""
+    def get_by_school_grade_section(school_id, grade=None, section=None):
+        """Retorna los alumnos de un aula específica o de todo el colegio si no se especifican grado/sección."""
         if check_supabase_health():
             try:
                 supabase = get_supabase()
-                res = supabase.table('students').select('*').eq('school_id', school_id).eq('grade', grade).eq('section', section).eq('is_active', 1).order('last_name').execute()
+                q = supabase.table('students').select('*').eq('school_id', school_id).eq('is_active', 1)
+                if grade and grade.lower() not in ('todos', ''):
+                    q = q.eq('grade', grade)
+                if section and section.lower() not in ('todos', ''):
+                    q = q.eq('section', section)
+                res = q.order('grade').order('section').order('last_name').execute()
                 students = res.data or []
                 for st in students:
                     cw = supabase.table('coin_wallets').select('balance').eq('student_id', st['id']).execute()
@@ -194,7 +199,7 @@ class StudentModel:
 
         db = get_db()
         cursor = db.cursor()
-        cursor.execute("""
+        query = """
             SELECT st.*, s.name as school_name,
                    COALESCE(cw.balance, 0) as coin_balance,
                    COALESCE(mw.balance, 0.00) as money_balance
@@ -202,9 +207,17 @@ class StudentModel:
             JOIN schools s ON st.school_id = s.id
             LEFT JOIN coin_wallets cw ON st.id = cw.student_id
             LEFT JOIN money_wallets mw ON st.id = mw.student_id
-            WHERE st.school_id = ? AND st.grade = ? AND st.section = ? AND st.is_active = 1
-            ORDER BY st.last_name ASC, st.first_name ASC
-        """, (school_id, grade, section))
+            WHERE st.school_id = ? AND st.is_active = 1
+        """
+        params = [school_id]
+        if grade and grade.lower() not in ('todos', ''):
+            query += " AND st.grade = ?"
+            params.append(grade)
+        if section and section.lower() not in ('todos', ''):
+            query += " AND st.section = ?"
+            params.append(section)
+        query += " ORDER BY st.grade ASC, st.section ASC, st.last_name ASC, st.first_name ASC"
+        cursor.execute(query, params)
         rows = cursor.fetchall()
         return to_row_list([dict(r) for r in rows])
 

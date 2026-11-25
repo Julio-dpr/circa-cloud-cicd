@@ -159,16 +159,20 @@ class AttendanceModel:
         }
 
     @staticmethod
-    def get_by_filters(school_id, grade, section='A', target_date=None):
-        """Consulta registros de asistencia para una fecha, aula y colegio determinado."""
+    def get_by_filters(school_id, grade=None, section=None, target_date=None):
+        """Consulta registros de asistencia para una fecha, aula y colegio determinado (admite todos los grados/secciones si no se especifican)."""
         if not target_date:
             target_date = date.today().isoformat()
 
         if check_supabase_health():
             try:
                 supabase = get_supabase()
-                q = supabase.table('attendance').select('*').eq('school_id', school_id).eq('grade', grade).eq('section', section).eq('date', target_date).order('student_name')
-                res = q.execute()
+                q = supabase.table('attendance').select('*').eq('school_id', school_id).eq('date', target_date)
+                if grade and grade.lower() not in ('todos', ''):
+                    q = q.eq('grade', grade)
+                if section and section.lower() not in ('todos', ''):
+                    q = q.eq('section', section)
+                res = q.order('grade').order('section').order('student_name').execute()
                 if res.data is not None:
                     return to_row_list(res.data)
             except Exception as e:
@@ -176,13 +180,21 @@ class AttendanceModel:
 
         db = get_db()
         cursor = db.cursor()
-        cursor.execute("""
+        query = """
             SELECT a.*, st.student_code, st.photo_url
             FROM attendance a
             LEFT JOIN students st ON a.student_id = st.id
-            WHERE a.school_id = ? AND a.grade = ? AND a.section = ? AND a.date = ?
-            ORDER BY a.student_name ASC
-        """, (school_id, grade, section, target_date))
+            WHERE a.school_id = ? AND a.date = ?
+        """
+        params = [school_id, target_date]
+        if grade and grade.lower() not in ('todos', ''):
+            query += " AND a.grade = ?"
+            params.append(grade)
+        if section and section.lower() not in ('todos', ''):
+            query += " AND a.section = ?"
+            params.append(section)
+        query += " ORDER BY a.grade ASC, a.section ASC, a.student_name ASC"
+        cursor.execute(query, params)
         return to_row_list([dict(r) for r in cursor.fetchall()])
 
     @staticmethod

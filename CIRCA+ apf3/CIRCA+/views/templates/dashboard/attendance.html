@@ -1,30 +1,41 @@
 {% extends "base.html" %}
 
-{% block title %}Control de Asistencia Escolar | CIRCA+{% endblock %}
+{% block title %}Supervisión de Asistencia Escolar | Panel Directivo CIRCA+{% endblock %}
 
 {% block content %}
-<div class="section-wrapper" style="padding-top: 30px;">
-    <!-- Encabezado -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
-        <div>
-            <a href="{{ url_for('dashboard.overview') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem;">
-                &larr; Volver al Panel Directivo
-            </a>
-            <h1 style="font-size: 2rem; color: var(--circa-green-dark); font-weight: 800; margin-top: 4px;">
-                Control de Asistencia Escolar Diaria
-            </h1>
-            <div style="font-size: 0.9rem; color: var(--circa-gray-600);">
-                Registro ágil de asistencia para docentes y auxiliares de los colegios CIRCA de Alto Selva Alegre.
+<div class="section-wrapper" style="padding-top: 25px; padding-bottom: 60px;">
+    <!-- Encabezado Directivo -->
+    <div style="margin-bottom: 24px;">
+        <a href="{{ url_for('dashboard.overview') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 8px;">
+            &larr; Volver al Panel Directivo
+        </a>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <span class="badge" style="background: var(--circa-yellow); color: var(--circa-green-dark); font-weight: 800; font-size: 0.75rem; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;">
+                    Supervisión Institucional
+                </span>
+                <h1 style="font-size: 1.85rem; color: var(--circa-green-dark); font-weight: 800; margin: 8px 0 4px 0;">
+                    Supervisión y Control Diario de Asistencia
+                </h1>
+                <div style="font-size: 0.88rem; color: var(--circa-gray-600);">
+                    Monitoreo en tiempo real de la asistencia y puntualidad registrada por los docentes mediante lector QR.
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('dashboard.announcements') }}" class="btn btn-outline-white btn-sm" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700;">
+                    📢 Publicar Comunicado
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Filtros de Aula y Fecha -->
-    <div style="background: var(--circa-white); padding: 20px 25px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border-top: 5px solid var(--circa-green); margin-bottom: 25px;">
-        <form action="{{ url_for('dashboard.attendance') }}" method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; align-items: flex-end;">
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Colegio CIRCA:</label>
-                <select name="colegio" class="form-control">
+    <!-- Barra de Filtros por Colegio, Grado, Sección y Fecha -->
+    <div style="background: white; padding: 22px 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--circa-gray-200); border-top: 4px solid var(--circa-green); margin-bottom: 24px;">
+        <form action="{{ url_for('dashboard.attendance') }}" method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-end;">
+            
+            <div class="form-group" style="margin-bottom: 0; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-700);">Colegio CIRCA:</label>
+                <select name="colegio" class="form-control" style="font-size: 0.88rem;">
                     {% for s in schools %}
                     <option value="{{ s.id }}" {% if selected_school_id == s.id %}selected{% endif %}>
                         {{ s.name }}
@@ -33,127 +44,165 @@
                 </select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Grado:</label>
-                <select name="grado" class="form-control">
-                    <option value="1° de Primaria" {% if selected_grade == '1° de Primaria' %}selected{% endif %}>1° de Primaria</option>
-                    <option value="2° de Primaria" {% if selected_grade == '2° de Primaria' %}selected{% endif %}>2° de Primaria</option>
-                    <option value="3° de Primaria" {% if selected_grade == '3° de Primaria' %}selected{% endif %}>3° de Primaria</option>
-                    <option value="1° de Secundaria" {% if selected_grade == '1° de Secundaria' %}selected{% endif %}>1° de Secundaria</option>
-                    <option value="4 Años Inicial" {% if selected_grade == '4 Años Inicial' %}selected{% endif %}>4 Años Inicial</option>
+            <div class="form-group" style="margin-bottom: 0; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-700);">Grado Escolar:</label>
+                <select name="grado" class="form-control" style="font-size: 0.88rem;">
+                    <option value="">-- Todos los Grados --</option>
+                    {% for g in available_grades %}
+                    <option value="{{ g }}" {% if selected_grade == g %}selected{% endif %}>{{ g }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Sección:</label>
-                <select name="seccion" class="form-control">
+            <div class="form-group" style="margin-bottom: 0; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-700);">Sección:</label>
+                <select name="seccion" class="form-control" style="font-size: 0.88rem;">
+                    <option value="">-- Todas las Secciones --</option>
                     <option value="A" {% if selected_section == 'A' %}selected{% endif %}>Sección A</option>
                     <option value="B" {% if selected_section == 'B' %}selected{% endif %}>Sección B</option>
+                    <option value="C" {% if selected_section == 'C' %}selected{% endif %}>Sección C</option>
                 </select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Fecha de Control:</label>
-                <input type="date" name="fecha" value="{{ selected_date }}" class="form-control">
+            <div class="form-group" style="margin-bottom: 0; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-700);">Estado:</label>
+                <select name="estado" class="form-control" style="font-size: 0.88rem;">
+                    <option value="">-- Todos los Estados --</option>
+                    <option value="Presente" {% if selected_status == 'Presente' %}selected{% endif %}>Llegadas Puntuales</option>
+                    <option value="Tardanza" {% if selected_status == 'Tardanza' %}selected{% endif %}>Tardanzas</option>
+                    <option value="Falta" {% if selected_status == 'Falta' %}selected{% endif %}>Inasistencias</option>
+                    <option value="Sin Registro" {% if selected_status == 'Sin Registro' %}selected{% endif %}>Sin Registro aún</option>
+                </select>
             </div>
 
-            <div>
-                <button type="submit" class="btn btn-yellow btn-sm btn-block" style="padding: 11px;">
-                    Cargar Lista
+            <div class="form-group" style="margin-bottom: 0; text-align: left;">
+                <label class="form-label" style="font-size: 0.78rem; font-weight: 700; color: var(--circa-gray-700);">Fecha de Control:</label>
+                <input type="date" name="fecha" value="{{ selected_date }}" class="form-control" style="font-size: 0.88rem;">
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn btn-green btn-sm" style="flex: 2; padding: 10px; font-weight: 700;">
+                    🔍 Filtrar
                 </button>
+                <a href="{{ url_for('dashboard.attendance') }}" class="btn btn-outline-white btn-sm" style="flex: 1; padding: 10px; text-align: center; color: var(--circa-gray-600);" title="Limpiar Filtros">
+                    Limpiar
+                </a>
             </div>
         </form>
     </div>
 
-    <!-- Sumario del Día -->
-    {% if daily_summary and daily_summary.total_recorded > 0 %}
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 25px;">
-        <div style="background: var(--circa-white); padding: 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--circa-green); box-shadow: var(--shadow-sm);">
-            <div style="font-size: 1.5rem; font-weight: 800; color: var(--circa-green);">{{ daily_summary.presents or 0 }}</div>
-            <div style="font-size: 0.72rem; color: var(--circa-gray-600); font-weight: 700; text-transform: uppercase;">Presentes</div>
+    <!-- Tarjetas de Métricas de Supervisión del Día -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px;">
+        <div style="background: white; padding: 16px; border-radius: 10px; border-left: 4px solid #64748b; box-shadow: 0 1px 4px rgba(0,0,0,0.03); border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+            <div style="font-size: 1.6rem; font-weight: 800; color: #334155;">{{ summary.total or 0 }}</div>
+            <div style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-top: 3px;">Alumnos en Nómina</div>
         </div>
-        <div style="background: var(--circa-white); padding: 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--circa-yellow); box-shadow: var(--shadow-sm);">
-            <div style="font-size: 1.5rem; font-weight: 800; color: #854d0e;">{{ daily_summary.lates or 0 }}</div>
-            <div style="font-size: 0.72rem; color: var(--circa-gray-600); font-weight: 700; text-transform: uppercase;">Tardanzas</div>
+
+        <div style="background: white; padding: 16px; border-radius: 10px; border-left: 4px solid var(--circa-green); box-shadow: 0 1px 4px rgba(0,0,0,0.03); border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--circa-green);">{{ summary.presents or 0 }}</div>
+            <div style="font-size: 0.72rem; color: #166534; font-weight: 700; text-transform: uppercase; margin-top: 3px;">Llegadas Puntuales</div>
         </div>
-        <div style="background: var(--circa-white); padding: 14px; border-radius: var(--radius-sm); border-left: 4px solid #0284c7; box-shadow: var(--shadow-sm);">
-            <div style="font-size: 1.5rem; font-weight: 800; color: #0369a1;">{{ daily_summary.excused or 0 }}</div>
-            <div style="font-size: 0.72rem; color: var(--circa-gray-600); font-weight: 700; text-transform: uppercase;">Faltas Justificadas</div>
+
+        <div style="background: white; padding: 16px; border-radius: 10px; border-left: 4px solid var(--circa-yellow); box-shadow: 0 1px 4px rgba(0,0,0,0.03); border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+            <div style="font-size: 1.6rem; font-weight: 800; color: #b45309;">{{ summary.lates or 0 }}</div>
+            <div style="font-size: 0.72rem; color: #92400e; font-weight: 700; text-transform: uppercase; margin-top: 3px;">Tardanzas</div>
         </div>
-        <div style="background: var(--circa-white); padding: 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--circa-red); box-shadow: var(--shadow-sm);">
-            <div style="font-size: 1.5rem; font-weight: 800; color: var(--circa-red);">{{ daily_summary.unexcused or 0 }}</div>
-            <div style="font-size: 0.72rem; color: var(--circa-gray-600); font-weight: 700; text-transform: uppercase;">Faltas Injustificadas</div>
+
+        <div style="background: white; padding: 16px; border-radius: 10px; border-left: 4px solid var(--circa-red); box-shadow: 0 1px 4px rgba(0,0,0,0.03); border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--circa-red);">{{ (summary.excused or 0) + (summary.unexcused or 0) }}</div>
+            <div style="font-size: 0.72rem; color: #991b1b; font-weight: 700; text-transform: uppercase; margin-top: 3px;">Inasistencias Totales</div>
+        </div>
+
+        <div style="background: white; padding: 16px; border-radius: 10px; border-left: 4px solid #cbd5e1; box-shadow: 0 1px 4px rgba(0,0,0,0.03); border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+            <div style="font-size: 1.6rem; font-weight: 800; color: #94a3b8;">{{ summary.unrecorded or 0 }}</div>
+            <div style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-top: 3px;">Sin Registro Aún</div>
         </div>
     </div>
-    {% endif %}
 
-    <!-- Formulario de Marcado de Asistencia -->
-    <form action="{{ url_for('dashboard.attendance', colegio=selected_school_id, grado=selected_grade, seccion=selected_section, fecha=selected_date) }}" method="POST">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <div style="font-weight: 800; color: var(--circa-green-dark); font-size: 1.1rem;">
-                Nómina de Estudiantes: {{ selected_grade }} "{{ selected_section }}" ({{ students|length }} matriculados)
+    <!-- Tabla de Supervisión de Asistencia -->
+    <div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--circa-gray-200); overflow: hidden;">
+        <div style="padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid var(--circa-gray-200); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="font-weight: 800; color: var(--circa-green-dark); font-size: 0.98rem;">
+                📋 Supervisión de Estudiantes: 
+                <span style="color: #475569; font-weight: 600;">
+                    {{ selected_grade or 'Todos los Grados' }} {% if selected_section %}"Sección {{ selected_section }}"{% endif %} • Fecha: {{ selected_date }}
+                </span>
             </div>
-            <div>
-                <button type="button" id="btn-mark-all-present" class="btn btn-outline-white btn-sm" style="border-color: var(--circa-green); color: var(--circa-green);">
-                    ⚡ Marcar Todos "Presente"
-                </button>
-            </div>
+            <span style="font-size: 0.8rem; background: #e2e8f0; color: #334155; font-weight: 700; padding: 3px 10px; border-radius: 12px;">
+                {{ students|length }} estudiantes listados
+            </span>
         </div>
 
-        <div class="table-responsive" style="margin-bottom: 25px;">
-            <table class="data-table">
+        <div class="table-responsive">
+            <table class="data-table" style="margin-bottom: 0;">
                 <thead>
                     <tr>
-                        <th style="width: 50px;">N°</th>
+                        <th style="width: 45px; text-align: center;">N°</th>
+                        <th>Código</th>
                         <th>DNI</th>
                         <th>Apellidos y Nombres</th>
+                        <th>Aula (Grado / Sección)</th>
                         <th style="text-align: center;">Estado de Asistencia</th>
-                        <th>Observaciones / Justificación</th>
+                        <th style="text-align: center;">Hora Registro QR</th>
+                        <th>Observaciones / Detalle</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for st in students %}
-                    {% set cur_rec = records_dict.get(st.dni) %}
-                    {% set cur_status = cur_rec.status if cur_rec else 'Presente' %}
-                    {% set cur_notes = cur_rec.notes if cur_rec else '' %}
-                    <tr>
-                        <td>{{ loop.index }}</td>
-                        <td><span style="font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 0.9rem; letter-spacing: 0.04em; font-weight: 600;">{{ st.dni }}</span></td>
-                        <td><strong>{{ st.name }}</strong></td>
-                        <td style="text-align: center;">
-                            <div style="display: inline-flex; gap: 12px; background: var(--circa-sillar); padding: 6px 14px; border-radius: var(--radius-full); border: 1px solid var(--circa-gray-200);">
-                                <label style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; color: var(--circa-green); font-weight: 700;">
-                                    <input type="radio" name="status_{{ st.dni }}" value="Presente" {% if cur_status == 'Presente' %}checked{% endif %} style="accent-color: var(--circa-green);">
-                                    Presente
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; color: #854d0e; font-weight: 700;">
-                                    <input type="radio" name="status_{{ st.dni }}" value="Tardanza" {% if cur_status == 'Tardanza' %}checked{% endif %} style="accent-color: var(--circa-yellow);">
-                                    Tardanza
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; color: #0369a1; font-weight: 700;">
-                                    <input type="radio" name="status_{{ st.dni }}" value="Falta Justificada" {% if cur_status == 'Falta Justificada' %}checked{% endif %} style="accent-color: #0284c7;">
-                                    Falta Just.
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; color: var(--circa-red); font-weight: 700;">
-                                    <input type="radio" name="status_{{ st.dni }}" value="Falta Injustificada" {% if cur_status == 'Falta Injustificada' %}checked{% endif %} style="accent-color: var(--circa-red);">
-                                    Falta Injust.
-                                </label>
-                            </div>
-                        </td>
-                        <td>
-                            <input type="text" name="notes_{{ st.dni }}" value="{{ cur_notes }}" placeholder="Motivo o detalle..." class="form-control" style="padding: 6px 10px; font-size: 0.85rem;">
-                        </td>
-                    </tr>
-                    {% endfor %}
+                    {% if students %}
+                        {% for st in students %}
+                        <tr>
+                            <td style="text-align: center; color: var(--circa-gray-500); font-weight: 700;">{{ loop.index }}</td>
+                            <td><span style="font-size: 0.82rem; font-weight: 700; color: var(--circa-green-dark);">{{ st.student_code }}</span></td>
+                            <td><span style="font-family: monospace; font-size: 0.9rem; font-weight: 600;">{{ st.dni }}</span></td>
+                            <td><strong>{{ st.name }}</strong></td>
+                            <td>
+                                <span style="font-size: 0.82rem; font-weight: 700; color: #334155;">
+                                    {{ st.grade }} "{{ st.section }}"
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                {% if st.status in ('Presente', 'Puntual', 'Temprano') %}
+                                    <span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; display: inline-block;">
+                                        ● Puntual
+                                    </span>
+                                {% elif st.status == 'Tardanza' %}
+                                    <span style="background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; display: inline-block;">
+                                        ● Tardanza
+                                    </span>
+                                {% elif st.status == 'Falta Justificada' %}
+                                    <span style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; display: inline-block;">
+                                        ● Justificada
+                                    </span>
+                                {% elif st.status in ('Falta Injustificada', 'Falta', 'Inasistencia') %}
+                                    <span style="background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; display: inline-block;">
+                                        ● Inasistencia
+                                    </span>
+                                {% else %}
+                                    <span style="background: #f1f5f9; color: #94a3b8; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; display: inline-block;">
+                                        ○ Sin Registro
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: center; font-family: monospace; font-size: 0.85rem; font-weight: 700; color: #475569;">
+                                {{ st.arrival_time }}
+                            </td>
+                            <td style="font-size: 0.82rem; color: var(--circa-gray-600);">
+                                {{ st.notes or '—' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px; color: var(--circa-gray-500);">
+                                <div style="font-size: 2rem; margin-bottom: 8px;">📂</div>
+                                <div style="font-weight: 700; font-size: 1rem;">No se encontraron alumnos para los filtros seleccionados.</div>
+                                <div style="font-size: 0.85rem; margin-top: 4px;">Intenta seleccionando "-- Todos los Grados --" o verifica la fecha seleccionada.</div>
+                            </td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
-
-        <div style="text-align: right;">
-            <button type="submit" class="btn btn-green" style="padding: 12px 30px; font-size: 1.05rem;">
-                💾 Guardar Asistencia del Día
-            </button>
-        </div>
-    </form>
+    </div>
 </div>
 {% endblock %}
