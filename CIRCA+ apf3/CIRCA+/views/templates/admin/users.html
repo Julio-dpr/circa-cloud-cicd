@@ -102,7 +102,20 @@
                         </td>
                         <td>
                             <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                                <button type="button" class="btn btn-outline-white btn-sm" style="font-size: 0.72rem; padding: 3px 7px; color: #0284c7; border-color: #7dd3fc; font-weight: 700;" onclick="openEditUserModal({{ u.id }}, '{{ u.username }}', '{{ u.full_name }}', '{{ u.role }}', '{{ u.school_id or '' }}', '{{ u.assigned_grade or '' }}', '{{ u.assigned_section or 'A' }}', '{{ u.dni or '' }}', '{{ u.phone or '' }}', '{{ u.email or '' }}')" title="Editar datos completos del usuario">
+                                <button type="button" 
+                                        class="btn btn-outline-white btn-sm btn-edit-user" 
+                                        style="font-size: 0.72rem; padding: 3px 7px; color: #0284c7; border-color: #7dd3fc; font-weight: 700; cursor: pointer;" 
+                                        data-id="{{ u.id }}"
+                                        data-username="{{ u.username }}"
+                                        data-fullname="{{ u.full_name }}"
+                                        data-role="{{ u.role }}"
+                                        data-school="{{ u.school_id or '' }}"
+                                        data-grade="{{ u.assigned_grade or '' }}"
+                                        data-section="{{ u.assigned_section or 'A' }}"
+                                        data-dni="{{ u.dni or '' }}"
+                                        data-phone="{{ u.phone or '' }}"
+                                        data-email="{{ u.email or '' }}"
+                                        title="Editar datos completos del usuario">
                                     ✏️ Editar
                                 </button>
 
@@ -445,35 +458,6 @@ function openEditTeacherModal(userId, fullName, schoolId, assignedGrade, assigne
     openEditUserModal(userId, '', fullName, 'docente', schoolId, assignedGrade, assignedSection, dni, phone, email);
 }
 
-    if (schoolId) {
-        document.getElementById('edit-teacher-school').value = schoolId;
-    }
-    if (assignedSection) {
-        document.getElementById('edit-teacher-section').value = assignedSection;
-    }
-
-    // Detect level from grade
-    let detectedLevel = 'Primaria';
-    if (assignedGrade && assignedGrade.includes('Secundaria')) detectedLevel = 'Secundaria';
-    if (assignedGrade && assignedGrade.includes('Inicial')) detectedLevel = 'Inicial';
-
-    updateEditGradeOptions(detectedLevel, assignedGrade);
-
-    document.querySelectorAll('.btn-edit-level').forEach(btn => {
-        if (btn.getAttribute('data-level') === detectedLevel) {
-            btn.style.background = 'var(--circa-green)';
-            btn.style.color = 'white';
-            btn.style.borderColor = 'var(--circa-green)';
-            btn.style.fontWeight = '800';
-        } else {
-            btn.style.background = 'white';
-            btn.style.color = '#334155';
-            btn.style.borderColor = '#cbd5e1';
-            btn.style.fontWeight = '700';
-        }
-    });
-}
-
 function updateEditGradeOptions(level, selectedGrade) {
     const editGradeSelect = document.getElementById('edit-teacher-grade');
     if (!editGradeSelect) return;
@@ -546,8 +530,35 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Escuchar clics en los botones de editar usuario de la tabla
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-edit-user');
+        if (btn) {
+            openEditUserModal(
+                btn.getAttribute('data-id'),
+                btn.getAttribute('data-username'),
+                btn.getAttribute('data-fullname'),
+                btn.getAttribute('data-role'),
+                btn.getAttribute('data-school'),
+                btn.getAttribute('data-grade'),
+                btn.getAttribute('data-section'),
+                btn.getAttribute('data-dni'),
+                btn.getAttribute('data-phone'),
+                btn.getAttribute('data-email')
+            );
+        }
+    });
+
     // Inicializar modal crear con Primaria
     updateGradeOptions('Primaria');
+
+    // Cerrar modales si se hace clic afuera del contenido
+    window.addEventListener('click', function(e) {
+        const editModal = document.getElementById('modal-edit-user');
+        const newModal = document.getElementById('modal-new-user');
+        if (e.target === editModal) editModal.style.display = 'none';
+        if (e.target === newModal) newModal.style.display = 'none';
+    });
 });
 </script>
 {% endblock %}
