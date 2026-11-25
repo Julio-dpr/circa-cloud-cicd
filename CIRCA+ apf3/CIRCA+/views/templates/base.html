@@ -71,7 +71,7 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ url_for('main.about') }}" class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}">
-                            Conócenos CIRCA
+                            Conócenos
                         </a>
                     </li>
                     <li class="nav-item">
@@ -89,52 +89,47 @@
                             🔍 Consultar Estado
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a href="{{ url_for('admission.apply') }}" class="nav-link btn-nav-apply">
-                            ✍️ Postular a Matrícula
-                        </a>
-                    </li>
 
-                    {% if current_user.is_authenticated %}
-                        {% if current_user.role == 'admin' %}
-                            <li class="nav-item">
-                                <a href="{{ url_for('admin.dashboard') }}" class="btn-nav-user" style="background: var(--circa-yellow); color: var(--circa-green-dark); font-weight: 800;">
+                    {% if not current_user.is_authenticated %}
+                        <li class="nav-item" style="margin-left: 8px;">
+                            <a href="{{ url_for('admission.apply') }}" class="nav-link btn-nav-apply">
+                                ✍️ Postular a Matrícula
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('auth.login') }}" class="nav-link btn-nav-login">
+                                🔐 Iniciar Sesión
+                            </a>
+                        </li>
+                    {% else %}
+                        <!-- Área de Usuario Autenticado (Separada visualmente) -->
+                        <li class="nav-item" style="border-left: 1.5px solid var(--circa-gray-300); padding-left: 10px; margin-left: 8px;">
+                            {% if current_user.role == 'admin' %}
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn-nav-user" style="background: var(--circa-yellow); color: var(--circa-green-dark); font-weight: 800; border: none; box-shadow: var(--shadow-sm);">
                                     🛡️ Panel Admin
                                 </a>
-                            </li>
-                        {% elif current_user.role == 'director' %}
-                            <li class="nav-item">
-                                <a href="{{ url_for('dashboard.overview') }}" class="btn-nav-user">
+                            {% elif current_user.role == 'director' %}
+                                <a href="{{ url_for('dashboard.overview') }}" class="btn-nav-user" style="background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">
                                     ⚙️ Panel Director
                                 </a>
-                            </li>
-                        {% elif current_user.role == 'docente' %}
-                            <li class="nav-item">
+                            {% elif current_user.role == 'docente' %}
                                 <a href="{{ url_for('teacher.dashboard') }}" class="btn-nav-user" style="background: var(--circa-green); color: white;">
                                     📷 Asistencia QR & Aula
                                 </a>
-                            </li>
-                        {% elif current_user.role == 'padre' %}
-                            <li class="nav-item">
+                            {% elif current_user.role == 'padre' %}
                                 <a href="{{ url_for('parent.dashboard') }}" class="btn-nav-user" style="background: var(--circa-green-dark); color: white;">
                                     👨‍👩‍👧 Mis Hijos & Saldo
                                 </a>
-                            </li>
-                        {% endif %}
+                            {% endif %}
+                        </li>
                         <li class="nav-item">
-                            <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                            <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" style="background: #f1f5f9; border: 1px solid var(--circa-gray-200); border-radius: 20px; font-weight: 700;">
                                 👤 Mi Perfil
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ url_for('auth.logout') }}" class="nav-link btn-nav-login" title="Cerrar sesión">
-                                Salir ({{ current_user.username }})
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a href="{{ url_for('auth.login') }}" class="nav-link btn-nav-login">
-                                🔐 Iniciar Sesión
+                            <a href="{{ url_for('auth.logout') }}" class="nav-link" style="color: #dc2626; font-weight: 700; font-size: 0.84rem;" title="Cerrar sesión">
+                                🚪 Salir ({{ current_user.username }})
                             </a>
                         </li>
                     {% endif %}
