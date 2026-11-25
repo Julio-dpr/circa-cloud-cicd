@@ -7,6 +7,8 @@ from models.student import StudentModel
 from models.attendance import AttendanceModel
 from models.coins import CoinsModel
 from models.audit import AuditModel
+from models.user import UserModel
+from services.email_service import send_report_email
 
 teacher_bp = Blueprint('teacher', __name__, url_prefix='/docente')
 
@@ -239,6 +241,30 @@ def download_report():
     csv_bytes = output.getvalue().encode('utf-8-sig')
 
     nombre_archivo = f"Asistencia_{grade.replace(' ', '_')}_{section}_{today_str}.csv"
+
+    # Enviar reporte al correo del docente si está registrado
+    user_id = session.get('user_id')
+    user = UserModel.get_by_id(user_id) if user_id else None
+    user_email = user.get('email') if user else None
+    docente_nombre = user.get('full_name') if user else session.get('full_name', 'Docente')
+
+    if user_email:
+        enviado, err = send_report_email(
+            to_email=user_email,
+            subject=f"📊 Reporte de Asistencia - {grade} {section} ({today_str})",
+            recipient_name=docente_nombre,
+            grade=grade,
+            section=section,
+            date_str=today_str,
+            attachment_bytes=csv_bytes,
+            attachment_filename=nombre_archivo
+        )
+        if enviado:
+            print(f"[Email Éxito]: Reporte enviado correctamente a {user_email}")
+        else:
+            print(f"[Email Advertencia]: No se pudo enviar el correo ({err})")
+    else:
+        print("[Email Info]: El docente en sesión no tiene un correo asignado en su cuenta.")
 
     return Response(
         csv_bytes,

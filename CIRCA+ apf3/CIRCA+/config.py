@@ -21,3 +21,10 @@ class Config:
     SUPABASE_KEY = os.environ.get('SUPABASE_KEY') or 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpyemRuaHlmZWtxYWx5Z3l3c3hnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzg1NDAsImV4cCI6MjEwODgxNDU0MH0.Lar8ayqknO3DhHYp05GxB7SkBQjz9JVSOLLNzRtw8uE'
     SUPABASE_PROJECT_ID = os.environ.get('SUPABASE_PROJECT_ID') or 'jrzdnhyfekqalygywsxg'
     USE_SUPABASE = os.environ.get('USE_SUPABASE', 'true').lower() in ('true', '1', 'yes')
+
+    # Configuración de Correo Electrónico (Gmail SMTP)
+    MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT', 587))
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ('true', '1', 'yes')
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME', '')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
