@@ -19,9 +19,15 @@
                 </h1>
                 <div style="font-size: 0.88rem; color: var(--circa-gray-600);">
                     Monitoreo en tiempo real de la asistencia y puntualidad registrada por los docentes mediante lector QR.
+                    <span style="display: block; font-size: 0.8rem; color: var(--circa-green); margin-top: 4px; font-weight: 600;">
+                        💡 Al pulsar "Descargar Reporte General", obtendrá el archivo Excel ordenado por Grado y Sección y se remitirá automáticamente una copia a su correo.
+                    </span>
                 </div>
             </div>
-            <div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <a href="{{ url_for('dashboard.download_general_attendance_report', colegio=selected_school_id, fecha=selected_date) }}" class="btn btn-green btn-sm" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm);" title="Descargar reporte general de todo el colegio en Excel y enviar a su correo">
+                    📥 Descargar Reporte General (Excel)
+                </a>
                 <a href="{{ url_for('dashboard.announcements') }}" class="btn btn-outline-white btn-sm" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700;">
                     📢 Publicar Comunicado
                 </a>

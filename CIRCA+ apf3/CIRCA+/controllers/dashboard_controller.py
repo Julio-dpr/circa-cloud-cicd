@@ -1,12 +1,15 @@
 from datetime import date
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, Response
 from models.school import SchoolModel
 from models.admission import AdmissionModel
 from models.attendance import AttendanceModel
 from models.announcement import AnnouncementModel
 from models.coins import CoinsModel
 from models.student import StudentModel
+from models.user import UserModel
 from models.db import get_db
+from services.excel_service import generate_general_attendance_excel
+from services.email_service import send_general_report_email
 
 dashboard_bp = Blueprint('dashboard', __name__, url_prefix='/dashboard')
 
@@ -182,6 +185,66 @@ def attendance():
         available_grades=available_grades,
         students=supervision_list,
         summary=summary_counts
+    )
+
+@dashboard_bp.route('/asistencia/reporte-general')
+def download_general_attendance_report():
+    """
+    Descarga el reporte institucional completo de asistencia de todo el colegio en formato Excel nativo (.xlsx)
+    ordenado cronológicamente por grado y sección, y remite automáticamente una copia al correo electrónico del Director.
+    """
+    if not require_director():
+        flash('Debe iniciar sesión como Director o Personal Directivo para descargar el reporte institucional.', 'warning')
+        return redirect(url_for('auth.login'))
+
+    user_school_id = session.get('school_id') or 1
+    school_id = request.args.get('colegio', default=user_school_id, type=int)
+    target_date = request.args.get('fecha', default=date.today().isoformat()).strip()
+
+    # Obtener nombre del colegio
+    school = SchoolModel.get_by_id(school_id)
+    school_name = school.get('name', 'I.E. CIRCA') if school else 'I.E. CIRCA'
+
+    # Obtener la nómina completa de todos los alumnos del colegio
+    students = StudentModel.get_by_school_grade_section(school_id)
+
+    # Obtener los registros de asistencia de todos los alumnos para la fecha
+    attendance_records = AttendanceModel.get_by_filters(school_id, target_date=target_date)
+    records_dict = {r['student_dni']: r for r in attendance_records}
+
+    # Generar el archivo Excel ordenado por grado y sección
+    excel_bytes = generate_general_attendance_excel(school_name, target_date, students, records_dict)
+
+    # Identificar al director para enviarle el archivo por correo electrónico
+    current_user_obj = UserModel.get_by_id(session.get('user_id'))
+    director_email = current_user_obj.get('email') if current_user_obj else None
+    director_name = session.get('full_name', 'Director(a)')
+
+    safe_school_name = school_name.replace(' ', '_').replace('.', '').replace('°', 'to')
+    filename = f"Reporte_General_Asistencia_{safe_school_name}_{target_date}.xlsx"
+
+    # Enviar al correo electrónico del director
+    if director_email and director_email.strip():
+        try:
+            send_general_report_email(
+                to_email=director_email.strip(),
+                recipient_name=director_name,
+                school_name=school_name,
+                date_str=target_date,
+                total_students=len(students),
+                attachment_bytes=excel_bytes,
+                attachment_filename=filename
+            )
+        except Exception as e:
+            print(f"[Aviso]: No se pudo remitir el correo al director ({director_email}): {e}")
+
+    # Retornar la descarga directa en el navegador
+    return Response(
+        excel_bytes,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        headers={
+            'Content-Disposition': f'attachment; filename="{filename}"'
+        }
     )
 
 @dashboard_bp.route('/comunicados', methods=['GET', 'POST'])
