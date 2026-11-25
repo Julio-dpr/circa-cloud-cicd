@@ -48,22 +48,45 @@
     }
 
     @media print {
-        body * {
-            visibility: hidden;
-        }
-        .circa-credential-card, .circa-credential-card * {
-            visibility: visible;
-        }
-        .circa-credential-card {
-            position: absolute;
-            left: 50%;
-            top: 50px;
-            transform: translateX(-50%);
-            box-shadow: none;
-            border: 2px solid #000;
-        }
-        .no-print {
+        /* Ocultar elementos que no deben imprimirse */
+        nav, header, footer, .main-header, .site-header, .site-footer, .no-print {
             display: none !important;
+        }
+
+        body {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .section-wrapper {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+
+        .credential-container {
+            display: block !important;
+            width: 100% !important;
+            padding-top: 30px !important;
+            text-align: center !important;
+        }
+
+        .circa-credential-card {
+            display: block !important;
+            margin: 20px auto !important;
+            width: 440px !important;
+            max-width: 440px !important;
+            box-shadow: none !important;
+            border: 2px solid #15803d !important;
+            page-break-inside: avoid !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .circa-credential-card * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
     }
 </style>
@@ -85,9 +108,12 @@
             </div>
         </div>
 
-        <div style="display: flex; gap: 10px;">
-            <button onclick="window.print();" class="btn btn-outline-white" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700;">
-                🖨️ Imprimir Credencial Escolar QR
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ qr_b64 }}" download="QR_{{ student.student_code }}_{{ student.dni }}.png" class="btn btn-green" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm);">
+                📥 Descargar QR (PNG)
+            </a>
+            <button onclick="window.print();" class="btn btn-outline-white" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                🖨️ Guardar Carnet PDF
             </button>
             <a href="{{ url_for('parent.recharge_yape', student_id=student.id) }}" class="btn btn-yellow" style="font-weight: 800;">
                 🟣 Recargar Saldo Yape
@@ -96,11 +122,11 @@
     </div>
 
     <!-- Sección Superior: Credencial Digital Imprimible y Balances -->
-    <div class="no-print" style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: flex-start; margin-bottom: 35px;">
+    <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: flex-start; margin-bottom: 35px;">
         
         <!-- Credencial Escolar Oficial con Código QR -->
-        <div>
-            <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
+        <div class="credential-container">
+            <h3 class="no-print" style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
                 🪪 Credencial Oficial y Código QR del Alumno:
             </h3>
 
@@ -146,13 +172,22 @@
                 </div>
             </div>
 
-            <div style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: var(--circa-gray-500);">
+            <div class="no-print" style="display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+                <a href="{{ qr_b64 }}" download="QR_{{ student.student_code }}_{{ student.dni }}.png" class="btn btn-green btn-sm" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm);">
+                    📥 Descargar Imagen QR (PNG)
+                </a>
+                <button onclick="window.print();" class="btn btn-outline-white btn-sm" style="border: 1.5px solid var(--circa-green); color: var(--circa-green-dark); font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                    🖨️ Imprimir Carnet PDF
+                </button>
+            </div>
+
+            <div class="no-print" style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: var(--circa-gray-500);">
                 💡 El código QR es único y permanente. No expone datos privados.
             </div>
         </div>
 
         <!-- Balances: CIRCA Coins y Billetera Monetaria -->
-        <div>
+        <div class="no-print">
             <h3 style="font-size: 1.1rem; color: var(--circa-green-dark); font-weight: 800; margin-bottom: 12px;">
                 💰 Billeteras Escolares del Estudiante:
             </h3>
