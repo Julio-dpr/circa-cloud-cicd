@@ -9,6 +9,7 @@ from models.coins import CoinsModel
 from models.audit import AuditModel
 from models.user import UserModel
 from services.email_service import send_report_email
+from services.excel_service import generate_attendance_excel
 
 teacher_bp = Blueprint('teacher', __name__, url_prefix='/docente')
 
@@ -206,7 +207,7 @@ def workshops():
 
 @teacher_bp.route('/reporte/descargar')
 def download_report():
-    """Descarga el reporte de asistencia del aula actual en formato Excel (CSV)."""
+    """Descarga el reporte de asistencia del aula actual en formato Excel nativo (.xlsx) y lo envía al correo del docente."""
     if not require_teacher():
         flash('Acceso no autorizado.', 'warning')
         return redirect(url_for('auth.login'))
@@ -216,33 +217,26 @@ def download_report():
     section = session.get('assigned_section') or 'A'
     today_str = date.today().isoformat()
 
+    school = SchoolModel.get_by_id(user_school_id)
+    school_name = school.get('name') if school else 'Red CIRCA'
     students = StudentModel.get_by_school_grade_section(user_school_id, grade, section)
     attendance_records = AttendanceModel.get_by_filters(user_school_id, grade, section, today_str)
     records_dict = {r['student_dni']: r for r in attendance_records}
 
-    # Crear el archivo CSV en memoria
-    output = io.StringIO()
-    writer = csv.writer(output)
+    # Generar archivo Excel real (.xlsx) con estilos, colores y fuentes institucionales
+    excel_bytes = generate_attendance_excel(
+        school_name=school_name,
+        grade=grade,
+        section=section,
+        date_str=today_str,
+        students=students,
+        records_dict=records_dict
+    )
 
-    # 1. Encabezados de la tabla
-    writer.writerow(['Código', 'DNI', 'Apellidos y Nombres', 'Estado de Asistencia', 'Hora de Registro', 'Fecha'])
+    grade_clean = grade.replace('°', 'to').replace(' ', '_')
+    nombre_archivo = f"Asistencia_{grade_clean}_{section}_{today_str}.xlsx"
 
-    # 2. Filas con los datos de los alumnos
-    for st in students:
-        dni = st.get('dni', '')
-        codigo = st.get('student_code', '')
-        nombre = f"{st.get('last_name', '')}, {st.get('first_name', '')}"
-        rec = records_dict.get(dni)
-        estado = rec.get('status', 'Sin Registro') if rec else 'Sin Registro'
-        hora = rec.get('arrival_time', '--:--:--') if rec and rec.get('arrival_time') else '--:--:--'
-        writer.writerow([codigo, dni, nombre, estado, hora, today_str])
-
-    # Codificación UTF-8 con BOM para que abra perfecto con tildes y eñes en Microsoft Excel
-    csv_bytes = output.getvalue().encode('utf-8-sig')
-
-    nombre_archivo = f"Asistencia_{grade.replace(' ', '_')}_{section}_{today_str}.csv"
-
-    # Enviar reporte al correo del docente si está registrado
+    # Enviar reporte en Excel al correo del docente si está registrado
     user_id = session.get('user_id')
     user = UserModel.get_by_id(user_id) if user_id else None
     user_email = user.get('email') if user else None
@@ -251,25 +245,25 @@ def download_report():
     if user_email:
         enviado, err = send_report_email(
             to_email=user_email,
-            subject=f"📊 Reporte de Asistencia - {grade} {section} ({today_str})",
+            subject=f"📊 Reporte de Asistencia Excel - {grade} {section} ({today_str})",
             recipient_name=docente_nombre,
             grade=grade,
             section=section,
             date_str=today_str,
-            attachment_bytes=csv_bytes,
+            attachment_bytes=excel_bytes,
             attachment_filename=nombre_archivo
         )
         if enviado:
-            print(f"[Email Éxito]: Reporte enviado correctamente a {user_email}")
+            print(f"[Email Éxito]: Reporte Excel enviado correctamente a {user_email}")
         else:
             print(f"[Email Advertencia]: No se pudo enviar el correo ({err})")
     else:
         print("[Email Info]: El docente en sesión no tiene un correo asignado en su cuenta.")
 
     return Response(
-        csv_bytes,
-        mimetype="text/csv",
-        headers={"Content-Disposition": f"attachment; filename={nombre_archivo}"}
+        excel_bytes,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{nombre_archivo}"'}
     )
 
 

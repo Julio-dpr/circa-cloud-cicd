@@ -70,10 +70,15 @@ def send_report_email(to_email: str, subject: str, recipient_name: str, grade: s
         """
         msg.attach(MIMEText(html_body, 'html', 'utf-8'))
 
-        part = MIMEBase('application', 'octet-stream')
+        # Asegurar nombre de archivo limpio y sin caracteres conflictivos para clientes de correo (ej. cambiar ° por to)
+        safe_filename = attachment_filename.replace('°', 'to').replace(' ', '_')
+
+        # Adjuntar archivo Excel nativo (.xlsx) con el tipo MIME correcto
+        part = MIMEBase('application', 'vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         part.set_payload(attachment_bytes)
         encoders.encode_base64(part)
-        part.add_header('Content-Disposition', f'attachment; filename="{attachment_filename}"')
+        part.add_header('Content-Disposition', 'attachment', filename=safe_filename)
+        part.set_param('name', safe_filename)
         msg.attach(part)
 
         # Conectar al servidor SMTP de Gmail
