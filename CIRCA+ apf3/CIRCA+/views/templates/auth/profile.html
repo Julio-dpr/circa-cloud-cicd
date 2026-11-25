@@ -9,32 +9,39 @@
         <!-- Botón de Retorno Inteligente al Panel -->
         <div style="margin-bottom: 20px;">
             {% if session.get('role') == 'admin' %}
-                <a href="{{ url_for('admin.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-                    ← Volver al Panel Administrador
-                </a>
+            <a href="{{ url_for('admin.dashboard') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+                ← Volver al Panel Administrador
+            </a>
             {% elif session.get('role') == 'docente' %}
-                <a href="{{ url_for('teacher.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-                    ← Volver al Panel Docente
-                </a>
+            <a href="{{ url_for('teacher.dashboard') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+                ← Volver al Panel Docente
+            </a>
             {% elif session.get('role') == 'padre' %}
-                <a href="{{ url_for('parent.dashboard') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-                    ← Volver a Mi Panel de Padre
-                </a>
+            <a href="{{ url_for('parent.dashboard') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+                ← Volver a Mi Panel de Padre
+            </a>
             {% elif session.get('role') == 'director' %}
-                <a href="{{ url_for('dashboard.overview') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-                    ← Volver al Panel Director
-                </a>
+            <a href="{{ url_for('dashboard.overview') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+                ← Volver al Panel Director
+            </a>
             {% else %}
-                <a href="{{ url_for('main.index') }}" style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-                    ← Volver al Inicio
-                </a>
+            <a href="{{ url_for('main.index') }}"
+                style="color: var(--circa-green); text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+                ← Volver al Inicio
+            </a>
             {% endif %}
         </div>
 
         <!-- Tarjeta de Cabecera del Perfil -->
-        <div style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--circa-gray-200); padding: 26px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+        <div
+            style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--circa-gray-200); padding: 26px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
             <div style="display: flex; align-items: center; gap: 18px;">
-                <div style="width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, var(--circa-green), var(--circa-green-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; box-shadow: 0 4px 10px rgba(21,128,61,0.25);">
+                <div
+                    style="width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, var(--circa-green), var(--circa-green-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; box-shadow: 0 4px 10px rgba(21,128,61,0.25);">
                     {{ user.full_name[:1] if user.full_name else 'U' }}
                 </div>
                 <div>
@@ -42,7 +49,9 @@
                         {{ user.full_name }}
                     </h2>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                        <span class="status-pill {% if user.role == 'admin' %}Aprobada{% elif user.role == 'director' %}Destacado{% elif user.role == 'docente' %}En-Revisión{% else %}Observada{% endif %}" style="text-transform: uppercase; font-size: 0.76rem; padding: 3px 10px; font-weight: 800;">
+                        <span
+                            class="status-pill {% if user.role == 'admin' %}Aprobada{% elif user.role == 'director' %}Destacado{% elif user.role == 'docente' %}En-Revisión{% else %}Observada{% endif %}"
+                            style="text-transform: uppercase; font-size: 0.76rem; padding: 3px 10px; font-weight: 800;">
                             {{ user.role }}
                         </span>
                         <span style="font-size: 0.85rem; color: var(--circa-gray-600);">
@@ -53,7 +62,9 @@
             </div>
 
             <div style="text-align: right;">
-                <div style="font-size: 0.78rem; color: var(--circa-gray-500); text-transform: uppercase; font-weight: 700;">Colegio Asignado:</div>
+                <div
+                    style="font-size: 0.78rem; color: var(--circa-gray-500); text-transform: uppercase; font-weight: 700;">
+                    Colegio Asignado:</div>
                 <div style="font-size: 0.95rem; font-weight: 800; color: var(--circa-green-dark);">
                     {{ user.school_name or 'Red de Colegios CIRCA' }}
                 </div>
@@ -68,8 +79,10 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
 
             <!-- Columna 1: Información Institucional (Solo Lectura) -->
-            <div style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--circa-gray-200); padding: 24px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; border-bottom: 1.5px solid var(--circa-gray-200); padding-bottom: 10px;">
+            <div
+                style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--circa-gray-200); padding: 24px;">
+                <div
+                    style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; border-bottom: 1.5px solid var(--circa-gray-200); padding-bottom: 10px;">
                     <span style="font-size: 1.2rem;">🔒</span>
                     <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--circa-gray-800); margin: 0;">
                         Datos Institucionales (Protegidos)
@@ -77,46 +90,59 @@
                 </div>
 
                 <p style="font-size: 0.78rem; color: var(--circa-gray-500); line-height: 1.4; margin-bottom: 18px;">
-                    Por seguridad y auditoría institucional, estos campos solo pueden ser modificados por la Dirección y Administración de la red.
+                    Por seguridad y auditoría institucional, estos campos solo pueden ser modificados por la Dirección y
+                    Administración de la red.
                 </p>
 
                 <div class="form-group" style="text-align: left; margin-bottom: 14px;">
-                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Nombres y Apellidos</label>
-                    <input type="text" class="form-control" value="{{ user.full_name }}" disabled style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
+                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Nombres y
+                        Apellidos</label>
+                    <input type="text" class="form-control" value="{{ user.full_name }}" disabled
+                        style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group" style="text-align: left; margin-bottom: 14px;">
-                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Documento Nacional de Identidad (DNI)</label>
-                    <input type="text" class="form-control" value="{{ user.dni or 'No registrado' }}" disabled style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
+                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Documento
+                        Nacional de Identidad (DNI)</label>
+                    <input type="text" class="form-control" value="{{ user.dni or 'No registrado' }}" disabled
+                        style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group" style="text-align: left; margin-bottom: 14px;">
-                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Nombre de Usuario para Acceso</label>
-                    <input type="text" class="form-control" value="{{ user.username }}" disabled style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
+                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Nombre de
+                        Usuario para Acceso</label>
+                    <input type="text" class="form-control" value="{{ user.username }}" disabled
+                        style="background: #f8fafc; color: #475569; font-weight: 600; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group" style="text-align: left; margin-bottom: 0;">
-                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Rol Oficial en la Plataforma</label>
-                    <input type="text" class="form-control" value="{{ user.role | upper }}" disabled style="background: #f8fafc; color: #475569; font-weight: 700; cursor: not-allowed;">
+                    <label class="form-label" style="font-size: 0.78rem; color: var(--circa-gray-600);">Rol Oficial en
+                        la Plataforma</label>
+                    <input type="text" class="form-control" value="{{ user.role | upper }}" disabled
+                        style="background: #f8fafc; color: #475569; font-weight: 700; cursor: not-allowed;">
                 </div>
             </div>
 
             <!-- Columna 2: Datos de Contacto (EDITABLES POR EL USUARIO) -->
-            <div style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #86efac; padding: 24px; position: relative;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1.5px solid #dcfce7; padding-bottom: 10px;">
+            <div
+                style="background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #86efac; padding: 24px; position: relative;">
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1.5px solid #dcfce7; padding-bottom: 10px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="font-size: 1.2rem;">✏️</span>
                         <h3 style="font-size: 1.05rem; font-weight: 800; color: #166534; margin: 0;">
                             Datos de Contacto Editables
                         </h3>
                     </div>
-                    <span style="background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 12px;">
+                    <span
+                        style="background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 12px;">
                         Modo Edición
                     </span>
                 </div>
 
                 <p style="font-size: 0.8rem; color: #15803d; line-height: 1.4; margin-bottom: 20px;">
-                    Puedes actualizar tu <strong>correo electrónico</strong> y tu <strong>número de celular</strong> en cualquier momento. Los cambios se guardarán automáticamente en la base de datos de Supabase.
+                    Puedes actualizar tu <strong>correo electrónico</strong> y tu <strong>número de celular</strong> en
+                    cualquier momento.
                 </p>
 
                 <form action="{{ url_for('auth.profile') }}" method="POST">
@@ -124,9 +150,12 @@
                         <label class="form-label" style="font-weight: 800; color: var(--circa-gray-800);">
                             ✉️ Correo Electrónico <span class="req">*</span>
                         </label>
-                        <input type="email" name="email" class="form-control" value="{{ user.email or '' }}" placeholder="ejemplo@gmail.com" required style="border: 1.5px solid #86efac; font-size: 0.95rem; font-weight: 600;">
-                        <small style="color: var(--circa-gray-500); font-size: 0.75rem; display: block; margin-top: 4px;">
-                            Aquí recibirás automáticamente los reportes de asistencia en Excel (.xlsx) y comunicaciones del sistema.
+                        <input type="email" name="email" class="form-control" value="{{ user.email or '' }}"
+                            placeholder="ejemplo@gmail.com" required
+                            style="border: 1.5px solid #86efac; font-size: 0.95rem; font-weight: 600;">
+                        <small
+                            style="color: var(--circa-gray-500); font-size: 0.75rem; display: block; margin-top: 4px;">
+                            Aquí recibirás comunicaciones del sistema.
                         </small>
                     </div>
 
@@ -134,13 +163,17 @@
                         <label class="form-label" style="font-weight: 800; color: var(--circa-gray-800);">
                             📱 Teléfono / Número de Celular
                         </label>
-                        <input type="tel" name="phone" maxlength="15" class="form-control" value="{{ user.phone or '' }}" placeholder="Ej: 987654321" style="border: 1.5px solid #86efac; font-size: 0.95rem; font-weight: 600;">
-                        <small style="color: var(--circa-gray-500); font-size: 0.75rem; display: block; margin-top: 4px;">
+                        <input type="tel" name="phone" maxlength="15" class="form-control"
+                            value="{{ user.phone or '' }}" placeholder="Ej: 987654321"
+                            style="border: 1.5px solid #86efac; font-size: 0.95rem; font-weight: 600;">
+                        <small
+                            style="color: var(--circa-gray-500); font-size: 0.75rem; display: block; margin-top: 4px;">
                             Número de contacto para emergencias, avisos o coordinaciones.
                         </small>
                     </div>
 
-                    <button type="submit" class="btn btn-green btn-block" style="padding: 13px; font-weight: 800; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(21,128,61,0.25);">
+                    <button type="submit" class="btn btn-green btn-block"
+                        style="padding: 13px; font-weight: 800; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(21,128,61,0.25);">
                         💾 Guardar Mis Datos de Contacto
                     </button>
                 </form>
