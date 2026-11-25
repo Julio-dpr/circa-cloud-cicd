@@ -140,3 +140,44 @@ def logout():
     session.clear()
     flash('Has cerrado sesión correctamente.', 'info')
     return redirect(url_for('main.index'))
+
+@auth_bp.route('/perfil', methods=['GET', 'POST'])
+def profile():
+    """Perfil del usuario: Permite ver sus datos personales y editar únicamente correo electrónico y número de celular."""
+    if 'user_id' not in session:
+        flash('Debe iniciar sesión para acceder a su perfil.', 'warning')
+        return redirect(url_for('auth.login'))
+
+    user_id = session['user_id']
+    user = UserModel.get_by_id(user_id)
+
+    if not user:
+        flash('Usuario no encontrado.', 'danger')
+        return redirect(url_for('main.index'))
+
+    if request.method == 'POST':
+        new_email = request.form.get('email', '').strip()
+        new_phone = request.form.get('phone', '').strip()
+
+        # Actualizar exclusivamente los datos de contacto permitidos
+        UserModel.update_user_contact(user_id, email=new_email, phone=new_phone)
+
+        # Actualizar en sesión si fuera necesario
+        session['email'] = new_email
+        session['phone'] = new_phone
+
+        AuditModel.log_action(
+            user_id=user_id,
+            user_name=user.get('full_name', session.get('username')),
+            user_role=session.get('role'),
+            action='ACTUALIZAR_CONTACTO_PERFIL',
+            target_type='User',
+            target_id=str(user_id),
+            details=f"Usuario actualizó sus datos de contacto (email: {new_email}, teléfono: {new_phone})",
+            ip_address=request.remote_addr
+        )
+
+        flash('¡Tus datos de contacto (correo y celular) fueron actualizados exitosamente!', 'success')
+        return redirect(url_for('auth.profile'))
+
+    return render_template('auth/profile.html', user=user)

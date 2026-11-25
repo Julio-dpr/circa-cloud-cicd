@@ -118,16 +118,22 @@ def edit_user(user_id):
 
     data = {
         'full_name': request.form.get('full_name', '').strip(),
+        'username': request.form.get('username', '').strip(),
         'dni': request.form.get('dni', '').strip(),
         'phone': request.form.get('phone', '').strip(),
         'email': request.form.get('email', '').strip(),
-        'school_id': request.form.get('school_id', type=int),
+        'school_id': request.form.get('school_id', type=int) if request.form.get('school_id') else None,
         'assigned_grade': request.form.get('assigned_grade'),
         'assigned_section': request.form.get('assigned_section'),
         'role': request.form.get('role')
     }
 
     UserModel.update_user(user_id, data)
+
+    # Actualizar contraseña si se ingresó una nueva
+    new_password = request.form.get('password', '').strip()
+    if new_password:
+        UserModel.reset_password(user_id, new_password)
 
     AuditModel.log_action(
         user_id=session['user_id'],

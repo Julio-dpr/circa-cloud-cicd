@@ -215,6 +215,8 @@ class UserModel:
         }
         if data.get('role'):
             payload['role'] = data['role']
+        if data.get('username'):
+            payload['username'] = data['username'].strip()
 
         if check_supabase_health():
             try:
@@ -234,7 +236,8 @@ class UserModel:
                 school_id = ?,
                 assigned_grade = ?,
                 assigned_section = ?,
-                role = COALESCE(?, role)
+                role = COALESCE(?, role),
+                username = COALESCE(?, username)
             WHERE id = ?
         """, (
             payload['full_name'],
@@ -245,8 +248,34 @@ class UserModel:
             payload['assigned_grade'],
             payload['assigned_section'],
             payload.get('role'),
+            payload.get('username'),
             user_id
         ))
+        db.commit()
+        return True
+
+    @staticmethod
+    def update_user_contact(user_id, email, phone):
+        """Actualiza exclusivamente el correo y número de teléfono de un usuario desde su perfil."""
+        payload = {
+            'email': email.strip() if email else None,
+            'phone': phone.strip() if phone else None
+        }
+        if check_supabase_health():
+            try:
+                supabase = get_supabase()
+                supabase.table('users').update(payload).eq('id', user_id).execute()
+            except Exception as e:
+                print(f"[Supabase error en UserModel.update_user_contact]: {e}")
+
+        db = get_db()
+        cursor = db.cursor()
+        cursor.execute("""
+            UPDATE users
+            SET email = ?,
+                phone = ?
+            WHERE id = ?
+        """, (payload['email'], payload['phone'], user_id))
         db.commit()
         return True
 
