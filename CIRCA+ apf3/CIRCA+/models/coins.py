@@ -2,6 +2,36 @@ from datetime import date, datetime
 from models.db import get_db
 from models.supabase_client import get_supabase, check_supabase_health, to_row_dict, to_row_list
 
+DEFAULT_COIN_RULES = [
+    {
+        'id': 1,
+        'rule_key': 'early_attendance',
+        'rule_name': 'Asistencia Temprana y Puntual',
+        'amount': 5,
+        'daily_limit': 1,
+        'punctuality_cutoff_time': '08:00',
+        'is_active': 1
+    },
+    {
+        'id': 2,
+        'rule_key': 'class_participation_default',
+        'rule_name': 'Participación Destacada en Aula',
+        'amount': 3,
+        'daily_limit': 5,
+        'punctuality_cutoff_time': '23:59',
+        'is_active': 1
+    },
+    {
+        'id': 3,
+        'rule_key': 'workshop_default',
+        'rule_name': 'Participación en Taller Escolar',
+        'amount': 10,
+        'daily_limit': 2,
+        'punctuality_cutoff_time': '23:59',
+        'is_active': 1
+    }
+]
+
 class CoinsModel:
     @staticmethod
     def get_rule(rule_key):
@@ -10,24 +40,95 @@ class CoinsModel:
             try:
                 supabase = get_supabase()
                 res = supabase.table('coin_rules').select('*').eq('rule_key', rule_key).eq('is_active', 1).execute()
-                if res.data:
+                if res.data and len(res.data) > 0:
                     return to_row_dict(res.data[0])
             except Exception as e:
                 print(f"[Supabase fallback en CoinsModel.get_rule]: {e}")
 
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute("SELECT * FROM coin_rules WHERE rule_key = ? AND is_active = 1", (rule_key,))
-        row = cursor.fetchone()
-        return to_row_dict(dict(row)) if row else None
+        try:
+            db = get_db()
+            cursor = db.cursor()
+            cursor.execute("SELECT * FROM coin_rules WHERE rule_key = ? AND is_active = 1", (rule_key,))
+            row = cursor.fetchone()
+            if row:
+                return to_row_dict(dict(row))
+        except Exception as e:
+            print(f"[SQLite fallback en get_rule]: {e}")
+
+        # Fallback a regla por defecto
+        for dr in DEFAULT_COIN_RULES:
+            if dr['rule_key'] == rule_key:
+                return to_row_dict(dr)
+        return None
 
     @staticmethod
     def get_all_rules():
-        """Obtiene todas las reglas de recompensa de monedas."""
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute("SELECT * FROM coin_rules ORDER BY id ASC")
-        return to_row_list([dict(r) for r in cursor.fetchall()])
+        """Obtiene todas las reglas de recompensa de monedas tanto en Supabase como en SQLite."""
+        if check_supabase_health():
+            try:
+                supabase = get_supabase()
+                res = supabase.table('coin_rules').select('*').order('id', desc=False).execute()
+                if res.data and len(res.data) > 0:
+                    return to_row_list(res.data)
+                else:
+                    # Inicializar reglas institucionales en Supabase si la tabla estuviese vacía
+                    for r in DEFAULT_COIN_RULES:
+                        try:
+                            supabase.table('coin_rules').upsert(r).execute()
+                        except Exception:
+                            pass
+                    res2 = supabase.table('coin_rules').select('*').order('id', desc=False).execute()
+                    if res2.data and len(res2.data) > 0:
+                        return to_row_list(res2.data)
+            except Exception as e:
+                print(f"[Supabase fallback en CoinsModel.get_all_rules]: {e}")
+
+        try:
+            db = get_db()
+            cursor = db.cursor()
+            cursor.execute("SELECT * FROM coin_rules ORDER BY id ASC")
+            rows = cursor.fetchall()
+            if rows and len(rows) > 0:
+                return to_row_list([dict(r) for r in rows])
+        except Exception:
+            try:
+                db = get_db()
+                cursor = db.cursor()
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS coin_rules (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        rule_key TEXT UNIQUE NOT NULL,
+                        rule_name TEXT NOT NULL,
+                        amount INTEGER NOT NULL,
+                        daily_limit INTEGER DEFAULT 1,
+                        punctuality_cutoff_time TEXT DEFAULT '08:00',
+                        is_active INTEGER DEFAULT 1,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                db.commit()
+            except Exception:
+                pass
+
+        # Poblar reglas por defecto en SQLite
+        try:
+            db = get_db()
+            cursor = db.cursor()
+            for r in DEFAULT_COIN_RULES:
+                cursor.execute("""
+                    INSERT OR IGNORE INTO coin_rules (id, rule_key, rule_name, amount, daily_limit, punctuality_cutoff_time, is_active)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, (r['id'], r['rule_key'], r['rule_name'], r['amount'], r['daily_limit'], r['punctuality_cutoff_time'], r['is_active']))
+            db.commit()
+            cursor.execute("SELECT * FROM coin_rules ORDER BY id ASC")
+            rows = cursor.fetchall()
+            if rows and len(rows) > 0:
+                return to_row_list([dict(r) for r in rows])
+        except Exception as e:
+            print(f"[Error poblando reglas por defecto en SQLite]: {e}")
+
+        # Retornar lista por defecto garantizada para que la vista jamás quede en blanco
+        return to_row_list(DEFAULT_COIN_RULES)
 
     @staticmethod
     def update_rule(rule_id, amount, cutoff_time=None, daily_limit=None):
@@ -38,21 +139,30 @@ class CoinsModel:
                 payload = {'amount': amount}
                 if cutoff_time: payload['punctuality_cutoff_time'] = cutoff_time
                 if daily_limit: payload['daily_limit'] = daily_limit
-                supabase.table('coin_rules').update(payload).eq('id', rule_id).execute()
+                res = supabase.table('coin_rules').update(payload).eq('id', rule_id).execute()
+                if not res.data:
+                    matched = next((r for r in DEFAULT_COIN_RULES if r['id'] == rule_id), None)
+                    if matched:
+                        upsert_payload = dict(matched)
+                        upsert_payload.update(payload)
+                        supabase.table('coin_rules').upsert(upsert_payload).execute()
             except Exception as e:
                 print(f"[Supabase error en update_rule]: {e}")
 
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute("""
-            UPDATE coin_rules 
-            SET amount = ?,
-                punctuality_cutoff_time = COALESCE(?, punctuality_cutoff_time),
-                daily_limit = COALESCE(?, daily_limit),
-                updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?
-        """, (amount, cutoff_time, daily_limit, rule_id))
-        db.commit()
+        try:
+            db = get_db()
+            cursor = db.cursor()
+            cursor.execute("""
+                UPDATE coin_rules 
+                SET amount = ?,
+                    punctuality_cutoff_time = COALESCE(?, punctuality_cutoff_time),
+                    daily_limit = COALESCE(?, daily_limit),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            """, (amount, cutoff_time, daily_limit, rule_id))
+            db.commit()
+        except Exception as e:
+            print(f"[SQLite error en update_rule]: {e}")
 
     @staticmethod
     def get_wallet(student_id):
