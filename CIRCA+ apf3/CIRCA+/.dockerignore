@@ -1,0 +1,10 @@
+terraform/
+.terraform/
+__pycache__/
+.vscode/
+*.exe
+*.docx
+.git/
+**/.terraform/
+*.tfstate
+*.tfstate.backup

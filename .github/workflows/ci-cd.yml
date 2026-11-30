@@ -1,0 +1,29 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t circa-plus:latest "CIRCA+ apf3/CIRCA+"
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        working-directory: "CIRCA+ apf3/CIRCA+/terraform"
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        working-directory: "CIRCA+ apf3/CIRCA+/terraform"
+        run: terraform validate
